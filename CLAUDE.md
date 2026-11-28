@@ -203,7 +203,7 @@ hitop/
   Details and the asset map: `brand/BRAND.md`
 
 ### Rust CLI (`cli/`)
-- Workspace version: `1.2.0` (hitop, hitop-core, hitop-git in sync; also `[workspace.dependencies] hitop-core` version; the locks of
+- Workspace version: `1.3.0` (hitop, hitop-core, hitop-git in sync; also `[workspace.dependencies] hitop-core` version; the locks of
   hitop-wasm, cli/fuzz and desktop carry hitop-core's version too)
 - Format v1 is stable: additive changes only (spec section 7). A new request/collection key needs a new case in
   `spec/compat/v1/` (the test writes its expected.json once; review, commit); existing cases never change

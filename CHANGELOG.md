@@ -2,7 +2,7 @@
 
 Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Releases page.
 
-## Unreleased
+## 1.3.0 (2026-11-28)
 
 ### CLI
 
