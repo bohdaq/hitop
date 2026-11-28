@@ -1,9 +1,12 @@
 # Hosted runs of shared collections: design and threat model
 
-Status: **a proposal for the owner to decide on. Nothing in it is built.** Plan item C8 (owner, 2026-11-24: "hosted runs (changes
-the security model for shared collections: THREAT_MODEL first)"). No code that gives the server a workspace key, and no schema or
-endpoint for it, is written before the owner has read this and answered the decisions at the end. Answers from a real message of
-the owner count; nothing else does.
+Status: **decided 2026-11-28 by the owner: not built.** Decision Q8 stays: HITOP Cloud doesn't run shared (end-to-end encrypted)
+collections; they run on the customer's own runners, and the service keeps the sealed run history and alerts. The owner's other
+answers, kept for a later revisit: owners would turn it on, forbidden in organizations until an org admin allows it; shared secret
+values would reach the hosted runner only when a share names it. At the same time the owner chose monitors of **library** collections
+(which the server can already read) on paid plans; production already ran them (`HITOP_SYNC_MONITOR_BIN` unset means on, so the
+"off unless set" below is wrong: checked 2026-11-28). Plan item C8. The rest of this document is the proposal
+as the owner read it.
 
 ## The decision in one paragraph
 
