@@ -4,7 +4,8 @@
 //! core's client), on its own thread:
 //!
 //! - `sseStart {collection, request, ...send's arguments}` → `{id}`; events `head {status,
-//!   headers, url}`, `chunk {text}` (as it arrives, any split), `end`, `error {message}`;
+//!   headers, url, ms}`, `chunk {text, ms}` (as it arrives, any split; `ms` since sseStart, taken
+//!   here, not when the app polls), `end`, `error {message}`;
 //! - `sseNext {id, waitMs}` → `{events, done}`; `sseCancel {id}` stops after the next chunk.
 //!
 //! The app parses events (web app `parseEvents`). Secret values are masked.
@@ -37,6 +38,8 @@ fn streams() -> &'static Mutex<HashMap<u64, Stream>> {
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
 pub(crate) fn start(a: &Args) -> Result<Value, String> {
+    // Times in `head` and `chunk` events: milliseconds since this Send (time to first token).
+    let started = std::time::Instant::now();
     let i = inputs(a)?;
     let index = a.u64("request")? as usize;
     let saved = i.collection.requests.get(index).ok_or("request: no such request")?;
@@ -87,7 +90,7 @@ pub(crate) fn start(a: &Args) -> Result<Value, String> {
             }
         };
         let hs: Vec<Value> = resp.headers().iter().map(|(k, v)| json!([k.as_str(), m.mask(&String::from_utf8_lossy(v.as_bytes()))])).collect();
-        let _ = tx.send(json!({ "type": "head", "status": resp.status().as_u16(), "headers": hs, "url": m.mask(&url) }));
+        let _ = tx.send(json!({ "type": "head", "status": resp.status().as_u16(), "headers": hs, "url": m.mask(&url), "ms": started.elapsed().as_millis() as u64 }));
         let mut buf = [0u8; 8192];
         let mut pending: Vec<u8> = vec![];
         loop {
@@ -106,7 +109,7 @@ pub(crate) fn start(a: &Args) -> Result<Value, String> {
                     if cut > 0 {
                         let text = String::from_utf8_lossy(&pending[..cut]).into_owned();
                         pending.drain(..cut);
-                        if tx.send(json!({ "type": "chunk", "text": m.mask(&text) })).is_err() {
+                        if tx.send(json!({ "type": "chunk", "text": m.mask(&text), "ms": started.elapsed().as_millis() as u64 })).is_err() {
                             return;
                         }
                     }

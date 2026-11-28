@@ -156,7 +156,7 @@ struct ResponseContent: View {
                     Label("Stopped: the stream is what came until Stop.", systemImage: "stop.circle").font(Typo.caption).foregroundStyle(Theme.textMuted)
                         .accessibilityIdentifier("stream-stopped")
                 }
-                EventsList(events: outcome.events ?? [])
+                EventsList(events: outcome.events ?? [], timing: outcome.streamTiming)
             case .body: bodyView
             case .headers: headersView
             case .tests: TestsList(tests: outcome.tests)

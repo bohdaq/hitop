@@ -305,8 +305,19 @@ struct SocketLogRow: View {
 
 struct EventsList: View {
     var events: [SSEEvent]
+    /// A live stream's times to the first byte and the first event (nil for a body that came whole).
+    var timing: StreamTiming? = nil
 
     var body: some View {
+        if let timing, timing.firstByteMs != nil || timing.firstEventMs != nil {
+            HStack(spacing: 14) {
+                if let b = timing.firstByteMs { Text("First byte \(b) ms") }
+                if let e = timing.firstEventMs { Text("First event \(e) ms").foregroundStyle(Theme.accent) }
+            }
+            .font(Typo.mono(12, .semibold)).foregroundStyle(Theme.textMuted)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("events-timing")
+        }
         if events.isEmpty {
             Text("No events yet.").font(Typo.caption).foregroundStyle(Theme.textMuted).frame(maxWidth: .infinity, minHeight: 80)
                 .accessibilityIdentifier("events-empty")
@@ -320,7 +331,12 @@ struct EventsList: View {
                                 .background(RoundedRectangle(cornerRadius: 6).fill(Theme.method("SSE").opacity(0.14)))
                             if let id = e.lastEventID { Text("id \(id)").font(Typo.mono(11)).foregroundStyle(Theme.textMuted) }
                             Spacer()
-                            Text(clockText(e.at)).font(Typo.mono(10.5)).foregroundStyle(Theme.textFaint)
+                            if let ms = e.ms {
+                                Text("+\(ms) ms").font(Typo.mono(11, .semibold)).foregroundStyle(Theme.accent)
+                                    .accessibilityLabel("\(ms) milliseconds after Send")
+                            } else {
+                                Text(clockText(e.at)).font(Typo.mono(10.5)).foregroundStyle(Theme.textFaint)
+                            }
                         }
                         Text(e.data).font(Typo.mono(13)).foregroundStyle(Theme.codeText).textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -369,7 +385,7 @@ struct LiveEventsView: View {
             }
             Text("An event stream: events show as they arrive, until the server ends it or you stop it.")
                 .font(Typo.caption).foregroundStyle(Theme.textMuted)
-            EventsList(events: editor.liveEvents)
+            EventsList(events: editor.liveEvents, timing: editor.liveTiming)
         }
     }
 }

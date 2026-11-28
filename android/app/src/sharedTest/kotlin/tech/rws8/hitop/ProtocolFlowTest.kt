@@ -67,6 +67,16 @@ class ProtocolFlowTest {
                 }
             }, 20_000)
             compose.screenshot("21-sse-live")
+            // Each event's time since Send (taken in Rust as the piece arrived, not when the app
+            // polled), and the times to the first byte and the first event above the list.
+            compose.onNodeWithTag("sse-timing").assertExists()
+            compose.waitFor(hasText("First event ", substring = true), 5_000)
+            val offsets = compose.onAllNodes(hasText(" ms · ", substring = true)).fetchSemanticsNodes().mapNotNull { node ->
+                node.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }.orEmpty()
+                    .firstNotNullOfOrNull { Regex("""^\+(\d+) ms · """).find(it.text)?.groupValues?.get(1)?.toLong() }
+            }
+            org.junit.Assert.assertTrue("two timed events: $offsets", offsets.size >= 2)
+            org.junit.Assert.assertTrue("the ticks are 0.4 s apart: $offsets", offsets[1] - offsets[0] >= 300)
             compose.onNodeWithTag("sse-stop").performClick()
             compose.waitFor(hasText("Stopped ·", substring = true), 20_000)
         }

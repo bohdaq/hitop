@@ -77,7 +77,8 @@ object Modes {
 }
 
 /** One Server-Sent Event. */
-data class SseEvent(val event: String, val id: String?, val data: String)
+/** `ms`: milliseconds from Send to the piece that completed it (hitop-ffi times it as it arrives); null when not read live. */
+data class SseEvent(val event: String, val id: String?, val data: String, val ms: Long? = null)
 
 /** The web app's `parseEvents` rules, fed bytes split anywhere: a blank line ends an event, `data:` lines join with \n. */
 class SseParser {
@@ -191,7 +192,9 @@ class WebSocketSession(private val library: Library, private val scope: Coroutin
 
 /** A request read as Server-Sent Events: live until it ends or Stop. */
 class SseSession(private val library: Library, private val scope: CoroutineScope) {
-    data class State(val running: Boolean = false, val status: Int? = null, val events: List<Pair<Long, SseEvent>> = emptyList(), val error: String? = null, val stopped: Boolean = false)
+    /** `firstByteMs`/`firstEventMs`: from Send to the first byte of the body and to the first event (time to first token). */
+    data class State(val running: Boolean = false, val status: Int? = null, val events: List<Pair<Long, SseEvent>> = emptyList(), val error: String? = null, val stopped: Boolean = false,
+                     val firstByteMs: Long? = null, val firstEventMs: Long? = null)
 
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
@@ -214,7 +217,14 @@ class SseSession(private val library: Library, private val scope: CoroutineScope
                 for (e in (r["events"] as? JsonArray).orEmpty().map { it.jsonObject }) {
                     when (e.str("type")) {
                         "head" -> _state.update { it.copy(status = e.strOrNull("status")?.toIntOrNull()) }
-                        "chunk" -> parser.feed(e.str("text")).let { evs -> _state.update { s -> s.copy(events = s.events + evs.map { System.currentTimeMillis() to it }) } }
+                        "chunk" -> {
+                            val ms = (e["ms"] as? JsonPrimitive)?.content?.toLongOrNull()
+                            val evs = parser.feed(e.str("text"))
+                            _state.update { s ->
+                                s.copy(events = s.events + evs.map { System.currentTimeMillis() to it.copy(ms = ms) }, firstByteMs = s.firstByteMs ?: ms,
+                                    firstEventMs = if (evs.isEmpty()) s.firstEventMs else s.firstEventMs ?: ms)
+                            }
+                        }
                         "end" -> parser.finish().let { evs -> _state.update { s -> s.copy(events = s.events + evs.map { System.currentTimeMillis() to it }, stopped = e.bool("cancelled", false)) } }
                         "error" -> _state.update { it.copy(error = e.str("message")) }
                     }

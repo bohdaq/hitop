@@ -47,6 +47,8 @@ struct SendOutcome: Sendable {
     var events: [SSEEvent]? = nil
     /// The stream was stopped with Stop (the body is what came until then).
     var stopped = false
+    /// A live event stream's times to the first byte and the first event.
+    var streamTiming: StreamTiming? = nil
     var contentType: String { headers.first { $0.first?.lowercased() == "content-type" }?.last ?? "" }
     var size: Int { body.count }
     var isImage: Bool { contentType.lowercased().hasPrefix("image/") }
@@ -161,7 +163,7 @@ struct Sender: Sendable {
                                   body: raw?.body ?? Data(response.body.utf8),
                                   text: response.body, durationMs: response.durationMs, timing: raw?.timing,
                                   tests: tests, cookies: raw?.cookies ?? [], notes: step.notes, sentURL: step.url,
-                                  events: raw?.events, stopped: raw?.stopped ?? false)
+                                  events: raw?.events, stopped: raw?.stopped ?? false, streamTiming: raw?.streamTiming)
         return SendResult(outcome: .success(outcome), variableUpdates: step.variableUpdates, globalUpdates: step.globalUpdates)
     }
 }
@@ -175,6 +177,7 @@ struct RawExchange: Sendable {
     /// The events of an event stream (read live or from the whole body).
     var events: [SSEEvent]?
     var stopped = false
+    var streamTiming: StreamTiming? = nil
 }
 
 /// A HitopKit `HTTPClient` on a given URLSession configuration that also keeps the raw body,
@@ -258,7 +261,7 @@ final class MeteredClient: HTTPClient, @unchecked Sendable {
         }
         // UX2 (8): an event stream that came back whole: its events from the body.
         if events == nil, SSE.isEventStream(contentType: lower["content-type"] ?? "") { events = SSE.events(inBody: data) }
-        let exchange = RawExchange(headers: ordered, body: data, timing: timing, cookies: cookies, events: events, stopped: stopped)
+        let exchange = RawExchange(headers: ordered, body: data, timing: timing, cookies: cookies, events: events, stopped: stopped, streamTiming: stream?.timing)
         lock.withLock { _last = exchange }
         return HTTPResponse(status: http.statusCode, headers: lower, body: String(decoding: data, as: UTF8.self), durationMs: ms)
     }

@@ -108,6 +108,8 @@
     <string name="s_environments_and_secret_values_aren_t_included">Environments and secret values aren\'t included. Anything typed directly into a request is.</string>
     <string name="s_envs">Envs</string>
     <string name="s_events">%1$s events</string>
+    <string name="s_sse_first_byte">First byte %1$s ms</string>
+    <string name="s_sse_first_event">First event %1$s ms</string>
     <string name="s_every_entry_is_deleted_from_this_phone">Every entry is deleted from this phone.</string>
     <string name="s_every_request_in_order_with_websocket_and">Every request in order with %1$s; WebSocket and gRPC requests are left out. It runs on with the app closed, its progress in a notification.</string>
     <string name="s_every_request_of_a_collection_in_order">Every request of a collection in order, as hitop run does, with a report.</string>

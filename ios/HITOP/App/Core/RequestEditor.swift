@@ -121,6 +121,7 @@ final class RequestEditor: Identifiable {
         isSending = true
         sendStarted = Date()
         liveEvents = []
+        liveTiming = nil
         streamOpen = nil
         let request = draft
         let collectionID = self.collectionID
@@ -166,11 +167,14 @@ final class RequestEditor: Identifiable {
     private(set) var streamOpen: StreamHead?
     /// Its events so far (the last 1000).
     private(set) var liveEvents: [SSEEvent] = []
+    /// Its times to the first byte and the first event so far.
+    private(set) var liveTiming: StreamTiming?
     @ObservationIgnored private var stream: StreamControl?
 
     var isStreaming: Bool { isSending && streamOpen != nil }
 
     private func take(_ events: [SSEEvent]) {
+        liveTiming = stream?.timing
         liveEvents += events
         if liveEvents.count > 1000 { liveEvents.removeFirst(liveEvents.count - 1000) }
         if zip(liveEvents, liveEvents.dropFirst()).contains(where: { $0.id > $1.id }) { liveEvents.sort { $0.id < $1.id } }

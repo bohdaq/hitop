@@ -221,10 +221,16 @@ fun SseSheet(vm: AppViewModel, r: Request, close: () -> Unit) {
                 if (st.running) TextButton(onClick = { s.stop() }, modifier = Modifier.testTag("sse-stop")) { Text(tr(R.string.s_stop), color = Hitop.error) }
             }
             st.error?.let { Text(it, style = HitopType.caption, color = Hitop.errorText) }
+            if (st.firstByteMs != null || st.firstEventMs != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.semantics(mergeDescendants = true) {}.testTag("sse-timing")) {
+                    st.firstByteMs?.let { Text(tr(R.string.s_sse_first_byte, it), style = HitopType.monoSmall, color = Hitop.textSecondary) }
+                    st.firstEventMs?.let { Text(tr(R.string.s_sse_first_event, it), style = HitopType.monoSmall, color = Hitop.accent) }
+                }
+            }
             LazyColumn(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Hitop.codeDeep).padding(12.dp).testTag("sse-events"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(st.events) { (at, e) ->
                     Column(Modifier.semantics(mergeDescendants = true) {}) {
-                        Text("${time(at)} · ${e.event}${e.id?.let { " · #${it}" } ?: ""}", style = HitopType.monoSmall, color = Hitop.jsonKey)
+                        Text("${e.ms?.let { "+$it ms" } ?: time(at)} · ${e.event}${e.id?.let { " · #${it}" } ?: ""}", style = HitopType.monoSmall, color = Hitop.jsonKey)
                         Text(e.data, style = HitopType.monoSmall, color = Hitop.text)
                     }
                 }

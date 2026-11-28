@@ -46,6 +46,8 @@ Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Relea
 
 ### iOS
 
+- Server-Sent Events: each live event shows its time since Send (`+625 ms`), and the Events view shows the time to the first byte and
+  to the first event (time to first token).
 - Fixed: items shared to HITOP within the same millisecond could be taken in the wrong order (their names sorted by a random part).
 - OAuth 2.0 (client credentials, password, authorization code with PKCE and refresh), AWS Signature and Digest. Before, a request with one of
   these was sent without it; a preset the app doesn't know now stops the request and says so.
@@ -64,6 +66,8 @@ Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Relea
 
 ### Android
 
+- Server-Sent Events: each live event shows its time since Send (`+625 ms`, taken in Rust as the piece arrives, not when the app
+  polls), and the sheet shows the time to the first byte and to the first event (time to first token).
 - Fixed: on arm64 phones every request with a script and every collection run failed with "send: internal error". Android tags the
   top byte of heap pointers there, and the script engine's compact value layout (boa's NaN boxing) panicked on them; hitop-core now
   builds boa with `jsvalue-enum`. CI's emulators are x86_64, where pointers carry no tag; found on arm64 emulators on a Mac.

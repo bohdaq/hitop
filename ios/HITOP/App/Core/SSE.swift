@@ -9,6 +9,15 @@ struct SSEEvent: Hashable, Sendable, Identifiable {
     /// The `id:` field, when the event has one.
     var lastEventID: String?
     var at: Date
+    /// Milliseconds from Send to this event, for an event read live (nil for a body that came whole).
+    var ms: Int? = nil
+}
+
+/// How long a live event stream took: from Send to the first byte of the body and to the first
+/// event (an LLM endpoint's time to first token).
+struct StreamTiming: Hashable, Sendable {
+    var firstByteMs: Int?
+    var firstEventMs: Int?
 }
 
 /// Server-Sent Events, the web app's rules (`features.js` `parseEvents`, `asksForEvents`): events
@@ -115,6 +124,9 @@ final class StreamControl: @unchecked Sendable {
     private var _stopped = false
     private var _events: [SSEEvent] = []
     private var reader = SSE.Reader()
+    /// When the stream's Send started (a monotonic clock: not moved by clock changes).
+    private let started = ContinuousClock.now
+    private var _timing = StreamTiming()
     /// Called (on the client's thread) when the response turned out to be an event stream, then
     /// with every event as it completes.
     let onOpen: @Sendable (Int, [[String]]) -> Void
@@ -127,13 +139,21 @@ final class StreamControl: @unchecked Sendable {
 
     var isStopped: Bool { lock.withLock { _stopped } }
     var events: [SSEEvent] { lock.withLock { _events } }
+    var timing: StreamTiming { lock.withLock { _timing } }
 
     /// Ends the stream: the response is what came so far (scripts and tests run on it).
     func stop() { lock.withLock { _stopped = true } }
 
     func feed(_ chunk: Data) {
+        let ms = Int((ContinuousClock.now - started) / .milliseconds(1))
         let new: [SSEEvent] = lock.withLock {
-            let e = reader.feed(chunk)
+            if _timing.firstByteMs == nil, !chunk.isEmpty { _timing.firstByteMs = ms }
+            let e = reader.feed(chunk).map { ev -> SSEEvent in
+                var ev = ev
+                ev.ms = ms
+                return ev
+            }
+            if !e.isEmpty, _timing.firstEventMs == nil { _timing.firstEventMs = ms }
             _events += e
             if _events.count > 1000 { _events.removeFirst(_events.count - 1000) }
             return e

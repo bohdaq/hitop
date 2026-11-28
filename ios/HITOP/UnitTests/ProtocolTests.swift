@@ -111,6 +111,27 @@ final class ProtocolTests: XCTestCase {
         XCTAssertEqual(SSE.events(inBody: Data("data: last".utf8)).map(\.data), ["last"], "a whole body's last event ends with it")
     }
 
+    /// Time to first token: each live event's time since Send, the first byte and the first event.
+    /// The pauses are the stream's own (what is measured), not a wait for something to happen.
+    func testALiveStreamTimesItsFirstByteAndEachEvent() {
+        let control = StreamControl()
+        control.feed(Data(": connected\n\n".utf8))
+        Thread.sleep(forTimeInterval: 0.06)
+        control.feed(Data("data: Hel".utf8))
+        control.feed(Data("lo\n\n".utf8))
+        Thread.sleep(forTimeInterval: 0.06)
+        control.feed(Data("data: world\n\n".utf8))
+        let t = control.timing
+        let e = control.events
+        XCTAssertEqual(e.map(\.data), ["Hello", "world"])
+        let first = try? XCTUnwrap(t.firstByteMs), firstEvent = try? XCTUnwrap(t.firstEventMs)
+        XCTAssertNotNil(first)
+        XCTAssertEqual(firstEvent, e[0].ms, "the first event is the one that completed first")
+        XCTAssertGreaterThanOrEqual((firstEvent ?? 0) - (first ?? 0), 50, "a comment came first: the first byte is earlier")
+        XCTAssertGreaterThanOrEqual((e[1].ms ?? 0) - (e[0].ms ?? 0), 50)
+        XCTAssertNil(SSE.events(inBody: Data("data: x\n\n".utf8)).first?.ms, "a body that came whole has no times")
+    }
+
     func testAnEventStreamComesBackWithItsEvents() async throws {
         let feed = try XCTUnwrap(model.request(1402))
         XCTAssertEqual(feed.mode, .sse)
