@@ -67,8 +67,8 @@ search. On AMO the name is a dashboard field (max 50 characters): set it to `HIT
 ### Keywords: no keyword box
 
 - **Chrome Web Store has no keyword or tag field.** Search uses the title, the summary and the
-  description, so the words people type ("API client", "REST client", "HTTP request", "Postman
-  alternative", "GraphQL", "WebSocket") should appear in them, in sentences; Google's policy forbids
+  description, so the words people type ("API client", "REST client", "HTTP request",
+  "GraphQL", "WebSocket", "Server-Sent Events") should appear in them, in sentences; Google's policy forbids
   keyword stuffing and lists of unrelated terms.
 - **AMO** has categories and tags (below); search also uses name, summary and description.
 

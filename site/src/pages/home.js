@@ -79,7 +79,7 @@ export function render() {
       <section class="hero container">
         <div class="hero-text">
           <h1 class="hero-heading">Test HTTP APIs <br />without an account <br />or a CORS error</h1>
-          <p class="lead">HITOP is a free, open-source (MIT) API client: a Postman alternative that needs no account and has no CORS errors. Send HTTP requests, keep them in collections as plain files in git, script them in JavaScript and run them in CI; in the browser, as a CLI, as a desktop app for macOS, Windows and Linux, and on iPhone.</p>
+          <p class="lead">HITOP is a free, open-source (MIT) API client that needs no account and has no CORS errors. Send HTTP requests, keep them in collections as plain files in git, script them in JavaScript and run them in CI; in the browser, as a CLI, as a desktop app for macOS, Windows and Linux, and on iPhone.</p>
           <div class="install">
             <a class="button-filled" href="/app/">${unsafeHTML(icon("browser"))} Open the web app</a>
             <a class="text-link" href="/download/">Download for Windows, macOS, Linux or the CLI ${unsafeHTML(icon("arrow-right"))}</a>
@@ -131,6 +131,18 @@ export function render() {
           <a class="text-link" href="/guides/use-hitop-with-claude-code-and-cursor/">Use HITOP with Claude Code and Cursor ${unsafeHTML(icon("arrow-right"))}</a>
         </div>
         ${terminal()}
+      </section>
+
+      <section class="section container reveal library" aria-labelledby="llm-title">
+        <div>
+          <h2 id="llm-title" class="section-title">Test LLM and agent endpoints as they stream</h2>
+          <p class="section-lead">A streaming answer (Server-Sent Events) shows event by event as it arrives, not when it ends. HITOP times it from Send: the first byte, the first event (time to first token) and every event after it.</p>
+          <p class="section-lead"><code>hitop send --stream</code> prints the same times in a terminal or a CI job, so a check can fail when the first token is too slow.</p>
+          <a class="text-link" href="/guides/test-llm-streaming-endpoints/">Test LLM streaming endpoints ${unsafeHTML(icon("arrow-right"))}</a>
+        </div>
+        <figure class="llm-shot">
+          <img src="/llm-stream.png" width="559" height="595" loading="lazy" decoding="async" alt="HITOP's Events view after a streamed answer: 19 events, first byte 12 ms, first event 631 ms, and each event with its time since Send." />
+        </figure>
       </section>
 
       <section class="section container reveal" aria-labelledby="faq-title">

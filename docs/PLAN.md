@@ -81,6 +81,7 @@ Status is kept in the table at the end; choices made on the way go under "Decisi
 | 2026-11-28 | Repository setting: workflow runs from fork pull requests need approval for every outside contributor (was first-time contributors). | A self-hosted runner on a public repository; defence in depth with the runner's hook. |
 | 2026-11-28 | A plugin importer's collections get new ids and lose `sharedIn`, `org` and `workspace` in the web app; only the HITOP branch of the file reader is applied. | Where a collection is kept is the app's choice (plugins decision 10, 12). |
 | 2026-11-28 | Owner: no hosted runs of shared collections (Q8 stays); library collection monitors stay on for paid plans on HITOP Cloud (they were on already). | docs/HOSTED_RUNS_THREAT_MODEL.md: the service would read every opted-in workspace, on a shared VM, without confidential computing. |
+| 2026-11-29 | Site: no comparisons with other products; the "HITOP vs" guides, "Postman alternative" and "Migrate from Postman" are removed and their addresses answer 410 Gone (`server/src/legacy.rs` `GONE`); README, launch drafts and store-listing notes lose them too. Factual import lines stay. New: home section and guide on testing LLM streaming endpoints (time to first token). | Owner's choice. |
 
 ## Open problems
 

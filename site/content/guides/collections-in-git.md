@@ -15,7 +15,7 @@ HITOP's collection folder is plain YAML with one file per request, written with 
 hitop init ./api
 ```
 
-or bring one in: `hitop import collection.json env.json --to ./api` (from Postman, see [Migrate from Postman](/guides/migrate-from-postman/)), or `hitop convert export.json ./api` from a HITOP JSON export.
+or bring one in: `hitop import collection.json env.json --to ./api` (a Postman export works too), or `hitop convert export.json ./api` from a HITOP JSON export.
 
 ```
 api/

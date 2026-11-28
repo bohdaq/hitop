@@ -122,6 +122,8 @@
 .library { align-items: start; }
 @media (min-width: 1024px) { .library { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--space-600); } }
 .library > div:first-child { display: grid; gap: var(--space-300); }
+.llm-shot { margin: 0; justify-self: center; max-width: 560px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-large); overflow: hidden; background: var(--md-sys-color-surface-container); box-shadow: 0 24px 64px rgb(0 0 0 / 0.45); }
+.llm-shot img { display: block; width: 100%; height: auto; }
 .library code { font-size: 0.9em; }
 
 /* FAQ */

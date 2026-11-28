@@ -109,17 +109,12 @@ GitLab CI and any other runner: `ghcr.io/bohdaq/hitop:1.2.0` (distroless) or
 
 ## Guides
 
-- [Migrate from Postman](https://hitop.rws8.tech/guides/migrate-from-postman/)
+- [Test LLM streaming endpoints](https://hitop.rws8.tech/guides/test-llm-streaming-endpoints/): time to first token, each event's time (`hitop send --stream`)
 - [Use HITOP with Claude Code and Cursor](https://hitop.rws8.tech/guides/use-hitop-with-claude-code-and-cursor/) (`hitop mcp`)
 - [Collections in git](https://hitop.rws8.tech/guides/collections-in-git/)
 - [Run collections in CI](https://hitop.rws8.tech/guides/run-collections-in-ci/),
   [GitHub Actions](https://hitop.rws8.tech/guides/run-hitop-in-github-actions/),
   [GitLab CI](https://hitop.rws8.tech/guides/run-hitop-in-gitlab-ci/)
-- Comparisons, with sources and the date checked:
-  [Postman](https://hitop.rws8.tech/guides/hitop-vs-postman/),
-  [Bruno](https://hitop.rws8.tech/guides/hitop-vs-bruno/),
-  [Insomnia](https://hitop.rws8.tech/guides/hitop-vs-insomnia/),
-  [Yaak](https://hitop.rws8.tech/guides/hitop-vs-yaak/)
 - [Variables and environments](https://hitop.rws8.tech/guides/variables-and-environments/),
   [scripts before and after a request](https://hitop.rws8.tech/guides/scripts-before-and-after-requests/)
 - The CLI's full reference: [cli/crates/hitop/README.md](cli/crates/hitop/README.md)

@@ -34,7 +34,7 @@ pub struct State {
 }
 
 pub fn app(state: State) -> AppWithState<State> {
-    App::with_state(state)
+    let mut app = App::with_state(state)
         .post("/api/proxy", |request, _, _, state| state.proxy.handle(request))
         .post("/api/proxy/stream", |request, _, _, state| state.proxy.stream(request))
         // WebSocket requests with handshake headers (wsbridge.rs).
@@ -49,7 +49,12 @@ pub fn app(state: State) -> AppWithState<State> {
         .get("/api/stats", |request, _, _, state| state.telemetry.stats(request))
         // The guides moved from /terms/<name>.html to /guides/<name>/ (legacy.rs).
         .get("/terms", |request, _, _, _| legacy::redirect(request))
-        .get("/terms/*rest", |request, _, _, _| legacy::redirect(request))
+        .get("/terms/*rest", |request, _, _, _| legacy::redirect(request));
+    // Guides removed on purpose: 410 Gone (legacy.rs).
+    for path in legacy::GONE_PATHS {
+        app = app.get(path, |_, _, _, _| legacy::gone());
+    }
+    app
 }
 
 fn main() {
@@ -79,10 +84,18 @@ mod tests {
     #[test]
     fn old_guide_urls_redirect() {
         let client = TestClient::new(app(State { proxy: Proxy::from_env(), telemetry: Telemetry::from_env(), ws: wsbridge::Bridge::from_env(), grpc: grpcbridge::GrpcBridge::from_env() }));
-        for (path, location) in [("/terms", "/guides/"), ("/terms/", "/guides/"), ("/terms/postman-alternative.html", "/guides/postman-alternative/")] {
+        for (path, location) in [("/terms", "/guides/"), ("/terms/", "/guides/"), ("/terms/rest-api-testing.html", "/guides/rest-api-testing/")] {
             let res = client.get(path).send();
             assert_eq!(res.status(), 301, "{path}");
             assert_eq!(res.header("Location"), Some(location), "{path}");
+        }
+    }
+
+    #[test]
+    fn removed_guides_are_gone() {
+        let client = TestClient::new(app(State { proxy: Proxy::from_env(), telemetry: Telemetry::from_env(), ws: wsbridge::Bridge::from_env(), grpc: grpcbridge::GrpcBridge::from_env() }));
+        for path in ["/guides/hitop-vs-postman/", "/guides/hitop-vs-postman", "/guides/postman-alternative.md", "/guides/migrate-from-postman/", "/terms/hitop-vs-yaak.html", "/terms/postman-alternative.md", "/guides/hitop-vs-postman/?ref=x"] {
+            assert_eq!(client.get(path).send().status(), 410, "{path}");
         }
     }
 }

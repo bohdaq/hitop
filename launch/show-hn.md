@@ -39,5 +39,5 @@ no account. The collection format is stable as of 1.0, with a compatibility suit
 What I'd most like to hear: which Postman scripts break on import, and what your CI needs that the
 report doesn't give you yet.
 
-Comparisons with Postman, Bruno, Insomnia and Yaak, with sources:
-https://hitop.rws8.tech/terms/hitop-vs-postman.html
+Testing a streaming LLM endpoint (time to first token, each event's time):
+https://hitop.rws8.tech/guides/test-llm-streaming-endpoints/

@@ -151,7 +151,7 @@ hitop/
 ├── build-extension.sh, build-chrome-extension.sh, build-chrome-store.sh # web app → extension/, chrome-extension/, chrome-store-package/ (+ zips; all git-ignored)
 ├── site/                       # hitop.rws8.tech: lit-material + Lit SSR, rws8.tech design system
 │   ├── src/pages/              # home, pricing.html, privacy.html, 404, guides/
-│   ├── content/guides/*.md     # the /guides/<name>/ guide articles (scripts-before-and-after-requests, variables-and-environments = the script API and scopes) (/terms/*.html 301s there: server/src/legacy.rs) (Markdown + front matter); hitop-vs-*.md comparisons carry a checked date and sources
+│   ├── content/guides/*.md     # the /guides/<name>/ guide articles (scripts-before-and-after-requests, variables-and-environments = the script API and scopes) (/terms/*.html 301s there: server/src/legacy.rs) (Markdown + front matter); no comparisons with other products (owner 2026-11-29); test-llm-streaming-endpoints = SSE timing
 │   ├── demo/demo.tape          # vhs tape for the terminal GIF (vhs site/demo/demo.tape from the repo root)
 │   ├── public-assets/          # favicons (renders of brand/logo.svg; favicon.svg = the master), social preview
 │   └── scripts/prerender.js    # npm run build → dist/
@@ -613,7 +613,7 @@ hitop/
 - hitop-server Origins (`server/src/origins.rs`, `HITOP_ALLOWED_ORIGINS`): exact entries plus `moz-extension://*` (any per-install Firefox UUID); default = web app + Chrome Web Store id `mmbpagencfjfgeicmeobbmeocdpeokdk` + Firefox; the extensions (`webapp/.env.extension` `VITE_HITOP_PROXY=https://hitop.rws8.tech/api/proxy`) send public hosts through the proxy and bridges like the web app (owner 2026-11-10; targets Chrome Web Store + Firefox Add-ons only; listing texts `launch/store-listings.md`, limits also on the extension's Settings page)
 - hitop-server bridges (2026-11-06): `POST /api/proxy/stream` (SSE/chunked passthrough, 8 at once), `GET /api/ws` (wsbridge.rs: first frame {url, headers, protocols}, 16 at once) and `POST /api/grpc/{list,describe,call}` (grpcbridge.rs, reflection only, NDJSON events); all check Origin and dial an address checked by `guard::checked_addr` (hitop-core `websocket::Target.connect_to`, `grpc::Target.connect_to`); a default User-Agent on proxied requests; `HITOP_BRIDGE_ALLOW_PRIVATE=1` = tests only
 - Build all: `./deploy/build.sh`; server tests: `cd server && cargo test`
-- Old URLs must keep working: `/privacy.html` (App Store privacy URL), `/pricing.html`, `/app.html`, `/terms/*.html` (301 to `/guides/<name>/` in hitop-server)
+- Old URLs must keep working: `/privacy.html` (App Store privacy URL), `/pricing.html`, `/app.html`, `/terms/*.html` (301 to `/guides/<name>/` in hitop-server), except the guides removed on purpose (owner 2026-11-29: no comparisons with other products, no migrate-from-Postman guide): `server/src/legacy.rs` `GONE`, 410 Gone at their `/guides/` and `/terms/` addresses
 - App Store (listing names until the owner renames them to HITOP, ROADMAP section 6): macOS "HiTop API Client" id6785294166 ($4.99, macOS 12+), iOS "HiTop HTTP Client" id6785326628 ($2.99, iOS 17+); both to become Free (ST1, owner steps in `launch/app-store-free.md`)
 
 ### Sync server (`sync-server/`)

@@ -2,7 +2,7 @@
 
 Drafts for the owner to edit and post. Nothing here has been posted anywhere. Post once 1.0 is
 live: CLI 1.0.0 on crates.io, desktop 1.0.0 on GitHub Releases, the site deployed with the
-comparison pages and guides, and the demo GIF recorded (`vhs site/demo/demo.tape`).
+guides, and the demo GIF recorded (`vhs site/demo/demo.tape`).
 
 | File | Where | Notes |
 | --- | --- | --- |

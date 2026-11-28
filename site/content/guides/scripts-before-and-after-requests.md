@@ -92,4 +92,4 @@ pm.test('created', () => {
 });
 ```
 
-When you import a Postman collection, the import report lists every script line that calls something HITOP doesn't provide. [Migrate from Postman](/guides/migrate-from-postman/) walks through it.
+When you import a Postman collection, the import report lists every script line that calls something HITOP doesn't provide.

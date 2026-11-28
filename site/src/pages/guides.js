@@ -102,7 +102,7 @@ function guidePage(guide) {
 const indexMeta = {
   path: "/guides/",
   title: "API testing guides · HITOP",
-  description: "Guides to API testing with HITOP: REST testing, HTTP clients, collections, automation, offline and browser testing, and moving from Postman.",
+  description: "Guides to API testing with HITOP: REST testing, HTTP clients, collections, automation, offline and browser testing.",
 };
 
 const indexPage = {

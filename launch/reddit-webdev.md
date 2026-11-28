@@ -19,6 +19,6 @@ GitHub Action.
 There's also a web app at https://hitop.rws8.tech/app/ that needs no install or account; it sends
 requests to public APIs through a small proxy, so APIs without CORS headers still work.
 
-Free and MIT licensed. Guide: https://hitop.rws8.tech/terms/migrate-from-postman.html
+Free and MIT licensed. Guide: https://hitop.rws8.tech/guides/collections-in-git/
 
 I'd love to hear which of your Postman scripts don't make it across.

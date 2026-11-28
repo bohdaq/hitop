@@ -94,7 +94,7 @@ unable to read an opted-in workspace.
 - `site/content/guides/share-a-workspace-with-your-team.md` line 155: "HITOP never runs it on its machines".
 - `site/src/pages/pricing.js` FAQ "Do you run monitors for me?" ("No…"). Already inexact for library collections since monitors
   exist on the server (switched off on HITOP Cloud): to fix either way.
-- `site/content/guides/hitop-vs-postman.md`: "doesn't replace … monitors yet" (would become true for monitors).
+- ~~`site/content/guides/hitop-vs-postman.md`~~: removed 2026-11-29 with every comparison page (owner).
 - `spec/CLOUD_SERVICE.md`: decision Q8, "No hosted monitors", "Hosted monitors (deferred until confidential computing)".
 - `sync-server/THREAT_MODEL.md`: "Server-side runs are not offered", the C4 section's first sentence ("HITOP never runs a
   collection on its machines"), and "Shared host" ("can deny service, not read collections").
