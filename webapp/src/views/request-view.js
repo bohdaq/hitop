@@ -692,10 +692,12 @@ export class HitopRequest extends LitElement {
       <div class="response-meta">
         ${live.open ? html`<lit-material-status status="info">Live</lit-material-status>` : html`<span class="hint">Stream ended</span>`}
         <span>${live.events.length} ${live.events.length === 1 ? "event" : "events"}</span>
+        ${live.firstByteMs != null ? html`<span class="mono response-num sse-first-byte" title="From Send to the first byte of the body">first byte ${live.firstByteMs}<span class="unit"> ms</span></span>` : nothing}
+        ${live.firstEventMs != null ? html`<span class="mono response-num sse-first-event" title="From Send to the first event (time to first token)">first event ${live.firstEventMs}<span class="unit"> ms</span></span>` : nothing}
         ${live.open ? html`<lit-material-button variant="outlined" @click=${() => this.store.cancel(this.tab.id)}>${icon("x")} Stop</lit-material-button>` : nothing}
       </div>
       <ol class="sse-events" aria-label="Events received">
-        ${live.events.map((e) => html`<li><span class="hint">${new Date(e.at).toLocaleTimeString()}${e.event !== "message" ? html` · <b>${e.event}</b>` : nothing}${e.id ? ` · id ${e.id}` : ""}</span>${eventData(e.data)}</li>`)}
+        ${live.events.map((e) => html`<li><span class="hint" title=${new Date(e.at).toLocaleTimeString()}>${e.ms != null ? html`<span class="mono sse-ms">+${e.ms} ms</span>` : new Date(e.at).toLocaleTimeString()}${e.event !== "message" ? html` · <b>${e.event}</b>` : nothing}${e.id ? ` · id ${e.id}` : ""}</span>${eventData(e.data)}</li>`)}
       </ol>
     </section>`;
   }

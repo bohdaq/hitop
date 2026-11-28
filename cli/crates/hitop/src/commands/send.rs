@@ -105,8 +105,14 @@ pub struct SendArgs {
     raw: bool,
 
     /// Show the response through an installed plugin's viewer hook (text or a table) instead of the body
-    #[arg(long, value_name = "PLUGIN")]
+    #[arg(long, value_name = "PLUGIN", conflicts_with = "stream")]
     view: Option<String>,
+
+    /// Print the response as it arrives: Server-Sent Events one by one, each with the time since the
+    /// request went out, then the time to the headers, the first byte and the first event. No time
+    /// limit (Ctrl-C ends it); no script after the request
+    #[arg(long)]
+    stream: bool,
 }
 
 pub fn run(args: SendArgs) -> Result<()> {
@@ -201,6 +207,32 @@ pub fn run(args: SendArgs) -> Result<()> {
     hitop_core::aws_sigv4::sign_if_aws(auth.as_ref(), &|s| hitop_core::interpolation::interpolate(s, &variables), &method, &pre.url, &mut headers, &body).map_err(|e| anyhow::anyhow!(masker.mask(&format!("{e:#}"))))?;
     let (headers_sent, body_sent) = (headers.clone(), String::from_utf8(body.clone()).unwrap_or_default());
     let mut jar = cookies::open(&workspace, args.cookies)?;
+    if args.stream {
+        if !post_script.trim().is_empty() {
+            anyhow::bail!("--stream can't run a script after the request: it needs the whole body");
+        }
+        if auth_json.get("type").and_then(|t| t.as_str()) == Some("digest") {
+            anyhow::bail!("--stream can't answer a digest challenge (it needs a second request)");
+        }
+        let opts = http::Options { timeout: None, jar: jar.as_mut(), no_redirects: args.no_follow, ..Default::default() };
+        let (status, total_ms) = stream_out(&method, &pre.url, &headers, body, opts, &masker, args.show_headers, args.raw).map_err(|e| anyhow::anyhow!(masker.mask(&format!("{e:#}"))))?;
+        cookies::save(&workspace, jar.as_ref())?;
+        let mut history = storage::load_history()?;
+        history.push(HistoryItem {
+            id: timestamp_id(),
+            timestamp: timestamp_id(),
+            url: masker.mask(&pre.url),
+            method: method.clone(),
+            status_code: status,
+            success: status < 400,
+            collection_name: args.collection.clone(),
+            request_name: None,
+            duration_ms: total_ms,
+            extra: Default::default(),
+        });
+        storage::save_history(&history)?;
+        return Ok(());
+    }
     let opts = http::Options { timeout: None, jar: jar.as_mut(), no_redirects: args.no_follow, ..Default::default() };
     let mut result = http::execute_opts(&method, &pre.url, &headers, body.clone(), opts).map_err(|e| anyhow::anyhow!(masker.mask(&format!("{e:#}"))))?;
     // Digest: the server's 401 challenge answered once.
@@ -286,6 +318,96 @@ pub fn run(args: SendArgs) -> Result<()> {
     }
 
     Ok(())
+}
+
+/// `send --stream`: the response as it arrives. A `text/event-stream` answer prints one line per event
+/// with its time since the request went out (`+  340 ms`); any other body is printed piece by
+/// piece. Then, on stderr, the times to the headers, the first byte of the body and the first event
+/// (time to first token, for an LLM endpoint). Everything printed is masked. (status, total ms).
+#[allow(clippy::too_many_arguments)]
+fn stream_out(method: &str, url: &str, headers: &[(String, String)], body: Vec<u8>, opts: http::Options, masker: &hitop_core::secrets::Masker, show_headers: bool, raw: bool) -> Result<(u16, u64)> {
+    use colored::Colorize;
+    use hitop_core::sse;
+    use std::cell::Cell;
+    use std::io::Write;
+    let start = std::time::Instant::now();
+    let since = || start.elapsed().as_millis() as u64;
+    let status = Cell::new(0u16);
+    let head_ms = Cell::new(0u64);
+    let events_mode = Cell::new(false);
+    let mut parser = sse::Parser::new();
+    let (mut first_byte, mut first_event, mut events, mut bytes) = (None::<u64>, None::<u64>, 0usize, 0usize);
+    let offset = |ms: u64| {
+        let t = format!("+{ms:>6} ms");
+        if raw { t } else { t.dimmed().to_string() }
+    };
+    http::stream_with(
+        method,
+        url,
+        headers,
+        body,
+        opts,
+        &mut |r| {
+            status.set(r.status);
+            head_ms.set(since());
+            output::print_redirects(&r.redirects);
+            output::print_status(r.status, head_ms.get());
+            if show_headers {
+                output::print_separator();
+                output::print_headers(&r.headers.iter().map(|(k, v)| (k.clone(), masker.mask(v))).collect());
+            }
+            output::print_separator();
+            events_mode.set(r.headers.iter().any(|(k, v)| k == "content-type" && sse::is_event_stream(v)));
+            true
+        },
+        &mut |piece| {
+            let now = since();
+            first_byte.get_or_insert(now);
+            bytes += piece.len();
+            let mut out = std::io::stdout().lock();
+            if events_mode.get() {
+                for e in parser.push(piece) {
+                    first_event.get_or_insert(now);
+                    events += 1;
+                    let mut label = String::new();
+                    if e.event != "message" {
+                        label.push_str(&e.event);
+                    }
+                    if let Some(id) = &e.id {
+                        label.push_str(&format!("{}id {}", if label.is_empty() { "" } else { " " }, masker.mask(id)));
+                    }
+                    let label = if label.is_empty() || raw { label } else { label.bold().to_string() };
+                    let data = masker.mask(&e.data).replace('\n', "\n              ");
+                    let _ = writeln!(out, "{}  {}{}{}", offset(now), label, if label.is_empty() { "" } else { "  " }, data);
+                }
+            } else {
+                let _ = write!(out, "{}", masker.mask(&String::from_utf8_lossy(piece)));
+            }
+            let _ = out.flush();
+            true
+        },
+    )?;
+    let total = since();
+    if !events_mode.get() && bytes > 0 {
+        println!();
+    }
+    let mut parts = vec![format!("headers {} ms", head_ms.get())];
+    match first_byte {
+        Some(ms) => parts.push(format!("first byte {ms} ms")),
+        None => parts.push("no body".into()),
+    }
+    if events_mode.get() {
+        if let Some(ms) = first_event {
+            parts.push(format!("first event {ms} ms"));
+        }
+        parts.push(format!("{events} {}", if events == 1 { "event" } else { "events" }));
+    } else {
+        parts.push(format!("{bytes} bytes"));
+    }
+    parts.push(format!("{:.2} s", total as f64 / 1000.0));
+    output::print_separator();
+    eprintln!("{}", parts.join(" · "));
+    Ok((status.get(), total))
 }
 
 /// The body for `-F` fields: multipart, or urlencoded with `--urlencoded`.

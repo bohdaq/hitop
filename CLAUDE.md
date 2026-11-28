@@ -40,6 +40,7 @@ hitop/
 │       │       ├── postman.rs      # Postman import: collections (folders, auth, scripts), environments, globals, ImportReport
 │       │       ├── openapi/        # OpenAPI 3.0/3.1 import (refs.rs: parse + local $ref, example.rs: schema → example) and sync.rs (three-way per field; headers/query params row by row)
 │       │       ├── secrets.rs      # secret variables: resolve order, keychain (keyring), Masker (••••)
+│       │       ├── sse.rs          # Server-Sent Events parser for `hitop send --stream` (pieces cut anywhere, CR/LF/CRLF, BOM; no deps)
 │       │       ├── sending.rs      # what every surface adds when sending (spec/sending.md): raw-body Content-Type, URL scheme (no deps, also in hitop-wasm, mirrored by HitopKit)
 │       │       ├── secret_refs.rs  # ${secret:vault|aws|azure|op:...} references: find, parse, expand (no deps, also in hitop-wasm)
 │       │       ├── plugin_host.rs  # installed plugins (<config>/hitop/plugins/: <name>.js + plugins.json with sha256), `call` = one hook in a sandboxed child (`Child`: env cleared, 5 s kill, setrlimit on unix), `child_main`, `command` (the desktop's commands; example plugin-json for the e2e mock); used by the CLI and the desktop
@@ -69,6 +70,7 @@ hitop/
 │           ├── tests/openapi.rs # hitop import openapi (file, URL via httpmock), run, openapi sync keeping edits, --prune
 │           ├── tests/cookies_forms.rs # cookie jar across send/run, -F uploads, saved form bodies
 │           ├── tests/sending.rs # Content-Type and scheme added by send, run, requests send, snippet (httpmock)
+│           ├── tests/stream.rs # send --stream: events with their times (local server with pauses), other bodies, refusals
 │           ├── tests/snippet.rs # hitop snippet: curl, fetch, Python, Java, Go output run against a capture server = what requests send sends
 │           ├── tests/ws.rs     # hitop ws against a local tokio-tungstenite echo server (tests/support/ws_echo.rs, shared with mcp.rs): flags, stdin, --count/--wait/--json, saved requests, masking
 │           ├── tests/grpc.rs   # hitop grpc against hitop-core's test server (included by #[path]): calls, streaming, status, list/describe, --proto, saved requests

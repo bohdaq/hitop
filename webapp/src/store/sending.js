@@ -192,11 +192,20 @@ export const SendingPart = (Base) =>
     const onText = platform().stream
       ? (piece) => {
           openLive();
+          // Times since Send (performance.now: not moved by clock changes; a script before the
+          // request counts, as it does in the response time): to the
+          // first byte, to the first event (an LLM endpoint's time to first token) and to each event.
+          const ms = Math.round(performance.now() - started);
+          live.firstByteMs ??= ms;
           const { events, rest } = parseEvents(live.rest + piece);
           live.rest = rest;
-          if (!events.length) return;
+          if (!events.length) {
+            this.version = (this.version ?? 0) + 1;
+            return this.dispatchEvent(new Event("change"));
+          }
+          live.firstEventMs ??= ms;
           const at = Date.now();
-          live.events = [...live.events, ...events.map((e) => ({ ...e, at }))].slice(-1000);
+          live.events = [...live.events, ...events.map((e) => ({ ...e, at, ms }))].slice(-1000);
           this.version = (this.version ?? 0) + 1;
           this.dispatchEvent(new Event("change"));
         }

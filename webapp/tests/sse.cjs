@@ -46,6 +46,16 @@ async function desktop() {
   await p.getByRole('button', { name: 'Send', exact: true }).click();
   await p.waitForFunction(() => document.querySelectorAll('.sse-events li').length >= 3, null, { timeout: 15000 });
   check('desktop: events show as they arrive', (await p.locator('section.sse[data-state="streaming"]').count()) === 1 && streams === 1);
+  // Each event's time since Send, and the times to the first byte and the first event (the server
+  // writes one every 100 ms, the first after 100 ms).
+  const timing = await p.evaluate(() => ({
+    ms: [...document.querySelectorAll('.sse-events .sse-ms')].map((e) => Number(e.textContent.replace(/\D/g, ''))),
+    byte: document.querySelector('.sse-first-byte')?.textContent ?? '',
+    first: document.querySelector('.sse-first-event')?.textContent ?? '',
+  }));
+  const firstEvent = Number(timing.first.replace(/\D/g, ''));
+  check('desktop: each event shows its time since Send, growing', timing.ms.length >= 3 && timing.ms[0] >= 90 && timing.ms.every((m, i) => i === 0 || m >= timing.ms[i - 1] + 50), JSON.stringify(timing));
+  check('desktop: the times to the first byte and the first event are shown', /first byte \d+ ms/.test(timing.byte) && firstEvent === timing.ms[0] && Number(timing.byte.replace(/\D/g, '')) <= firstEvent, JSON.stringify(timing));
   await p.locator('section.sse').getByRole('button', { name: 'Stop' }).click();
   await p.waitForFunction(() => !document.querySelector('section.sse[data-state="streaming"]'), null, { timeout: 15000 });
   for (let i = 0; i < 100 && !closed; i++) await settle(p, 50);
@@ -96,6 +106,7 @@ async function desktop() {
   await p.getByRole('button', { name: 'Send' }).click();
   await p.locator('.sse-events li').first().waitFor({ timeout: 30000 });
   check('events show as they arrive, marked live', (await p.locator('section.sse').innerText()).includes('Live') && (await p.locator('.sse-events li').count()) >= 1);
+  check('each event shows its time since Send', /^\+\d+ ms$/.test((await p.locator('.sse-events .sse-ms').first().textContent()) ?? '') && (await p.locator('.sse-first-event').count()) === 1);
   await settle(p, 1500);
   await p.locator('section.sse').getByRole('button', { name: 'Stop' }).click();
   await settle(p, 800);

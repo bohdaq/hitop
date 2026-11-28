@@ -6,6 +6,10 @@ Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Relea
 
 ### CLI
 
+- `hitop send --stream`: the response as it arrives. Server-Sent Events print one line each with the time since the request went out
+  (`+  625 ms  id 1  {...}`), any other body piece by piece; then the times to the headers, the first byte and the first event (an LLM
+  endpoint's time to first token). Masked like all output; no time limit (Ctrl-C), no script after the request. hitop-core `sse`: an
+  event-stream parser that takes pieces cut anywhere.
 - `send --view` and `requests send --view` use hitop-core's `plugins::viewer_shown` (masking and control characters), the same code the
   web app shows a viewer's answer with; output unchanged.
 - Plugins (`value` hook): `hitop plugin install <file> [--force]`, `ls [--json]`, `rm`, `call`. A request calls one as
@@ -70,6 +74,8 @@ Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Relea
 
 ### Web and desktop
 
+- Server-Sent Events: each event shows its time since Send (`+625 ms`; the clock time on hover), and the Events view shows the time to
+  the first byte and to the first event (time to first token).
 - Plugins, part 3c: **View with plugin** (response actions) shows an installed `viewer` plugin's text or table for a text response,
   masked before the plugin gets it and again when shown, kept nowhere; the Import dialog can **read a file with an `importer` plugin**
   (always added, never Replace; the plugin can't choose where a collection is kept); the **Code dialog** lists `snippet` plugins as
