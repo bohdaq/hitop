@@ -23,8 +23,11 @@ for p in / /app/ /guides/ /privacy.html /cloud/ /cloud/healthz; do
   test "$code" = 200
 done
 # The guides moved from /terms/<name>.html to /guides/<name>/ (server/src/legacy.rs).
-curl -s $R -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://$H/terms/migrate-from-postman.html" | grep -q "^301 https://$H/guides/migrate-from-postman/$"
+curl -s $R -o /dev/null -w '%{http_code} %{redirect_url}\n' "https://$H/terms/rest-api-testing.html" | grep -q "^301 https://$H/guides/rest-api-testing/$"
 echo "301 /terms/ -> /guides/"
+# Guides removed on purpose answer 410 Gone (server/src/legacy.rs GONE).
+test "$(curl -s $R -o /dev/null -w '%{http_code}' "https://$H/guides/hitop-vs-postman/")" = 410
+echo "410 removed guides"
 curl -fs $R -X POST "https://$H/api/proxy" -H "Origin: https://$H" -d '{"method":"GET","url":"https://example.com/"}' | grep -q '"status":200'
 echo "proxy ok"
 systemctl is-active rws hitop-server
