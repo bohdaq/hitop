@@ -389,6 +389,7 @@ fn execute(
         "git_installations",
         "monitors",
         "mocks",
+        "published_docs",
         "members",
         "org_members",
     ] {

@@ -276,7 +276,7 @@ Legend: **have** = in main today; **build** = new code; **owner** = owner handof
 | Data residency (second region) | Business/Enterprise | on demand (C6) + owner | only when a paying customer asks |
 | Enterprise self-host offer | Enterprise | owner + build (C6) | AGPL + support/indemnity contract; `hitop-sync-server` already self-hostable; add a support bundle command and upgrade notes |
 | Hosted monitors (HITOP runs your collection) | – | **deferred** | see below |
-| API docs publishing | – | **not planned** | OpenAPI import exists; publishing docs is a different product; point to Redoc/Scalar from a repo |
+| API docs publishing | – | **built (C8, 2026-12-01)** | owner's choice: a library collection's docs page published as a snapshot at hitop.rws8.tech/docs/<id>, credential-like values hidden, noindex unless allowed; Free 3 pages, paid 50 (sync-server published.rs) |
 | Mock servers | – | **not planned (revisit after C6)** | a mock server contradicts "the server can't read your collections" unless the user opts in |
 | Comments and review | – | **not planned** | the format is files in git: review happens in pull requests; the desktop Git panel exists |
 

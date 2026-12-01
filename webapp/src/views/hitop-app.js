@@ -21,6 +21,7 @@ import "./github-view.js";
 import "./limit-note.js";
 import "./org-view.js";
 import "./mock-view.js";
+import "./publish-docs-view.js";
 import "./monitor-view.js";
 import { QuickOpenPart } from "./app/quick-open.js";
 import { SignInPart } from "./app/sign-in.js";

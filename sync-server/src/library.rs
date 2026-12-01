@@ -219,6 +219,9 @@ pub fn delete(state: &State, request: &Request, params: &PathParams) -> ApiResul
                     &[(version + 1).into(), seq.into(), (&[] as &[u8]).into(), now.into(), (&user.id).into(), (&kind).into(), (&id).into()],
                 )?;
                 crate::gitsync::deleted(tx, &user.id, &kind, &id)?;
+                if kind == "collection" {
+                    crate::published::collection_deleted(tx, &user.id, &id)?;
+                }
                 Ok((200, json!({ "kind": kind, "id": id, "version": version + 1, "seq": seq, "deleted": true })))
             }
         }

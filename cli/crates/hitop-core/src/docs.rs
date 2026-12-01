@@ -57,6 +57,96 @@ fn shown(value: &str) -> String {
     }
 }
 
+/// How a page is made. `public` (a page published on the web): literal values of anything named
+/// like a credential are hidden as auth fields are. `indexable`: search engines may index it
+/// (a public page carries `noindex` otherwise).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Options {
+    pub public: bool,
+    pub indexable: bool,
+}
+
+/// A header, variable, query parameter, form field or JSON key whose value may be a credential.
+/// Broad on purpose: hiding a harmless value costs less than publishing a token.
+pub fn credential_name(name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    ["auth", "token", "secret", "password", "passwd", "pwd", "cookie", "session", "credential", "key", "signature", "private", "bearer", "otp", "pin"]
+        .iter()
+        .any(|w| n.contains(w))
+}
+
+/// `name=value` pairs (a query string or a urlencoded body) with credential values hidden.
+fn hide_pairs(text: &str) -> String {
+    text.split('&')
+        .map(|pair| match pair.split_once('=') {
+            Some((k, v)) if credential_name(k) => format!("{k}={}", shown(v)),
+            _ => pair.to_string(),
+        })
+        .collect::<Vec<_>>()
+        .join("&")
+}
+
+/// A URL with a password in it and credential query values hidden.
+fn public_url(url: &str) -> String {
+    let (base, query) = match url.split_once('?') {
+        Some((b, q)) => (b.to_string(), Some(q)),
+        None => (url.to_string(), None),
+    };
+    // scheme://user:password@host
+    let base = match base.split_once("://") {
+        Some((scheme, rest)) => match rest.split_once('@') {
+            Some((userinfo, host)) if !userinfo.contains('/') => match userinfo.split_once(':') {
+                Some((user, pass)) => format!("{scheme}://{user}:{}@{host}", shown(pass)),
+                None => base.clone(),
+            },
+            _ => base.clone(),
+        },
+        None => base,
+    };
+    match query {
+        Some(q) => format!("{base}?{}", hide_pairs(q)),
+        None => base,
+    }
+}
+
+/// JSON with the values of credential-named keys hidden (any depth); `None` when `text` isn't JSON.
+fn public_json(text: &str) -> Option<String> {
+    fn walk(v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::Object(m) => {
+                for (k, x) in m.iter_mut() {
+                    if credential_name(k) && !x.is_object() && !x.is_array() && !x.is_null() {
+                        let s = x.as_str().map(str::to_string).unwrap_or_else(|| x.to_string());
+                        *x = serde_json::Value::String(shown(&s));
+                    } else {
+                        walk(x);
+                    }
+                }
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(walk),
+            _ => {}
+        }
+    }
+    let mut v: serde_json::Value = serde_json::from_str(text.trim()).ok()?;
+    if !v.is_object() && !v.is_array() {
+        return None;
+    }
+    walk(&mut v);
+    serde_json::to_string_pretty(&v).ok()
+}
+
+/// A body or an example's body as a public page shows it.
+fn public_body(text: &str) -> String {
+    if let Some(j) = public_json(text) {
+        return j;
+    }
+    let t = text.trim();
+    if !t.is_empty() && t.contains('=') && !t.contains(char::is_whitespace) {
+        return hide_pairs(t);
+    }
+    text.to_string()
+}
+
 fn auth_text(auth: Option<&Auth>) -> Option<String> {
     Some(match auth? {
         Auth::None => return None,
@@ -78,15 +168,16 @@ fn folder_of(r: &Request) -> String {
     r.file.as_deref().and_then(|f| f.rsplit_once('/')).map(|(dir, _)| dir.replace('/', " › ")).unwrap_or_default()
 }
 
-fn request(h: &mut String, n: usize, r: &Request, default_auth: Option<&Auth>) {
+fn request(h: &mut String, n: usize, r: &Request, default_auth: Option<&Auth>, o: Options) {
     let method = if r.is_websocket() { "WS".to_string() } else if r.is_grpc() { "GRPC".into() } else { r.method.to_uppercase() };
     let _ = writeln!(h, "<section class=\"req\" id=\"{}\">\n<h3>{}</h3>", anchor(n), html(&r.name));
-    let _ = writeln!(h, "<div class=\"line\"><span class=\"method\">{}</span><code class=\"url\">{}</code></div>", html(&method), html(&r.url));
+    let _ = writeln!(h, "<div class=\"line\"><span class=\"method\">{}</span><code class=\"url\">{}</code></div>", html(&method), html(&if o.public { public_url(&r.url) } else { r.url.clone() }));
     let headers: Vec<_> = r.headers.iter().filter(|x| !x.name.is_empty() && x.enabled).collect();
     if !headers.is_empty() {
         h.push_str("<h4>Headers</h4>\n<table>");
         for x in headers {
-            let _ = write!(h, "<tr><th>{}</th><td><code>{}</code></td></tr>", html(&x.name), html(&x.value));
+            let value = if o.public && credential_name(&x.name) { shown(&x.value) } else { x.value.clone() };
+            let _ = write!(h, "<tr><th>{}</th><td><code>{}</code></td></tr>", html(&x.name), html(&value));
         }
         h.push_str("</table>\n");
     }
@@ -98,27 +189,42 @@ fn request(h: &mut String, n: usize, r: &Request, default_auth: Option<&Auth>) {
     } else if !r.form_fields.is_empty() && r.body_mode.as_deref().is_some_and(|m| m != "raw") {
         h.push_str("<h4>Form</h4>\n<table>");
         for f in r.form_fields.iter().filter(|f| f.enabled && !f.key.is_empty()) {
-            let value = if f.kind == "file" { "(a file)".to_string() } else { f.value.clone() };
+            let value = if f.kind == "file" {
+                "(a file)".to_string()
+            } else if o.public && credential_name(&f.key) {
+                shown(&f.value)
+            } else {
+                f.value.clone()
+            };
             let _ = write!(h, "<tr><th>{}</th><td><code>{}</code></td></tr>", html(&f.key), html(&value));
         }
         h.push_str("</table>\n");
     } else if !r.body.trim().is_empty() {
-        let _ = writeln!(h, "<h4>Body</h4>\n<pre>{}</pre>", html(&r.body));
+        let _ = writeln!(h, "<h4>Body</h4>\n<pre>{}</pre>", html(&if o.public { public_body(&r.body) } else { r.body.clone() }));
     }
     for e in &r.examples {
         let name = e["name"].as_str().unwrap_or("Example");
         let status = e["status"].as_u64().map(|s| format!(" ({s})")).unwrap_or_default();
         let body = e["body"].as_str().unwrap_or_default();
-        let _ = writeln!(h, "<h4>Example: {}{}</h4>\n<pre>{}</pre>", html(name), status, html(body));
+        let body = if o.public { public_body(body) } else { body.to_string() };
+        let _ = writeln!(h, "<h4>Example: {}{}</h4>\n<pre>{}</pre>", html(name), status, html(&body));
     }
     h.push_str("</section>\n");
 }
 
-/// The page for `collection`.
+/// The page for `collection` (`hitop docs`, the web app's Docs page).
 pub fn to_html(collection: &Collection) -> String {
+    to_html_with(collection, Options::default())
+}
+
+/// The page for `collection`, made as `o` says (a published page: [`Options::public`]).
+pub fn to_html_with(collection: &Collection, o: Options) -> String {
     let mut h = String::with_capacity(16 * 1024);
     h.push_str("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
     h.push_str("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n<meta name=\"referrer\" content=\"no-referrer\">\n");
+    if o.public && !o.indexable {
+        h.push_str("<meta name=\"robots\" content=\"noindex, nofollow\">\n");
+    }
     let _ = writeln!(h, "<title>{}: API documentation</title>\n<style>{STYLE}</style>\n</head>\n<body>\n<main class=\"page\">", html(&collection.name));
     let n = collection.requests.len();
     let _ = writeln!(h, "<h1>{}</h1>\n<p class=\"muted\">{} {}. Made with <a href=\"https://hitop.rws8.tech/\">HITOP</a>.</p>", html(&collection.name), n, if n == 1 { "request" } else { "requests" });
@@ -145,14 +251,15 @@ pub fn to_html(collection: &Collection) -> String {
         vars.sort();
         h.push_str("<h2>Variables</h2>\n<table>");
         for (k, v) in vars {
-            let _ = write!(h, "<tr><th><code>${{{}}}</code></th><td><code>{}</code></td></tr>", html(k), html(v));
+            let v = if o.public && credential_name(k) { shown(v) } else { v.clone() };
+            let _ = write!(h, "<tr><th><code>${{{}}}</code></th><td><code>{}</code></td></tr>", html(k), html(&v));
         }
         h.push_str("</table>\n<p class=\"muted\">Environments (Dev, Staging, Prod) may set other values.</p>\n");
     }
     for f in &folders {
         let _ = writeln!(h, "<h2>{}</h2>", if f.is_empty() { "Requests".to_string() } else { html(f) });
         for (i, r) in &by_folder[f] {
-            request(&mut h, *i, r, collection.auth.as_ref());
+            request(&mut h, *i, r, collection.auth.as_ref(), o);
         }
     }
     h.push_str("<footer>Generated by HITOP from the collection's files.</footer>\n</main>\n</body>\n</html>\n");
@@ -163,6 +270,53 @@ pub fn to_html(collection: &Collection) -> String {
 mod tests {
     use super::*;
     use crate::model::Header;
+
+    #[test]
+    fn a_public_page_hides_credential_like_values() {
+        let mut c = Collection { name: "Pay".into(), ..Default::default() };
+        c.variables.insert("apiToken".into(), "tok_live_123".into());
+        c.variables.insert("region".into(), "eu".into());
+        c.variables.insert("sessionId".into(), "${fromEnv}".into());
+        let mut r = Request {
+            name: "Charge".into(),
+            method: "POST".into(),
+            url: "https://ada:pa55@api.test/charge?api_key=K9&page=2".into(),
+            body: r#"{"amount": 5, "card": {"password": "p", "pin": 1234}, "note": "hi"}"#.into(),
+            ..Default::default()
+        };
+        r.headers.push(Header::new("Authorization", "Bearer tok_live_123"));
+        r.headers.push(Header::new("X-Api-Key", "${key}"));
+        r.headers.push(Header::new("Accept", "application/json"));
+        r.examples.push(serde_json::json!({"name": "OK", "status": 200, "body": "{\"access_token\":\"at_9\",\"id\":7}"}));
+        let mut f = Request { name: "Login".into(), method: "POST".into(), url: "/login".into(), body: "user=ada&password=pw1".into(), ..Default::default() };
+        f.headers.push(Header::new("Cookie", "sid=abc"));
+        c.requests = vec![r, f];
+        let page = to_html_with(&c, Options { public: true, indexable: false });
+        for secret in ["tok_live_123", "pa55", "K9", "\"p\"", "1234", "at_9", "pw1", "sid=abc"] {
+            assert!(!page.contains(secret), "{secret} is on the public page");
+        }
+        for kept in ["${fromEnv}", "${key}", "application/json", "page=2", "&quot;amount&quot;: 5", "&quot;note&quot;: &quot;hi&quot;", "&quot;id&quot;: 7", "user=ada", "<code>eu</code>", "ada:••••@api.test"] {
+            assert!(page.contains(kept), "{kept} missing");
+        }
+        assert!(page.contains("<meta name=\"robots\" content=\"noindex, nofollow\">"));
+        assert!(!to_html_with(&c, Options { public: true, indexable: true }).contains("noindex"));
+        // `hitop docs` and the web app's Docs page are unchanged: the person's own file.
+        let own = to_html(&c);
+        assert!(own.contains("tok_live_123") && !own.contains("noindex"));
+    }
+
+    #[test]
+    fn a_script_in_any_field_is_text_on_a_public_page() {
+        let x = "<script>alert(1)</script>";
+        let mut c = Collection { name: x.into(), ..Default::default() };
+        c.variables.insert(x.into(), x.into());
+        let mut r = Request { name: x.into(), method: x.into(), url: x.into(), body: x.into(), file: Some(format!("{x}/a")), ..Default::default() };
+        r.headers.push(Header::new(x, x));
+        r.examples.push(serde_json::json!({"name": x, "body": x}));
+        c.requests = vec![r];
+        let page = to_html_with(&c, Options { public: true, indexable: false });
+        assert!(!page.contains("<script"), "{page}");
+    }
 
     #[test]
     fn a_page_with_folders_variables_and_hidden_secrets() {

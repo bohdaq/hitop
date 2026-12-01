@@ -17,6 +17,7 @@
 //!   keeps them forever)
 //! - `HITOP_SYNC_LIMITS`: `off` (default: a self-hosted server has no plans, seats or per-org
 //!   limits) or `plans` (HITOP Cloud: each org's plan limits are enforced, limits.rs)
+//! - `HITOP_SYNC_DOCS_URL`: where published docs pages are read (default `<public URL>/docs`).
 //! - `HITOP_SYNC_PORTAL_URL`: the account portal, named in limit errors (default
 //!   `https://cloud.hitop.rws8.tech/`)
 //! - Request rate limits: see ratelimit.rs (`HITOP_SYNC_RATE_LIMITS=off`, `HITOP_SYNC_RATE_*`)
@@ -113,6 +114,10 @@ pub struct Config {
     pub deny_ips: Vec<String>,
     /// Tests only (`HITOP_SYNC_MONITOR_ALLOW_PRIVATE=1`): monitors may reach private addresses.
     pub monitor_allow_private: bool,
+    /// Where published docs pages are read (published.rs): `<docs_url>/<id>`
+    /// (`HITOP_SYNC_DOCS_URL`, default `<public URL>/docs`; HITOP Cloud: hitop.rws8.tech/docs,
+    /// which hitop-server forwards here).
+    pub docs_url: String,
 }
 
 /// `<PREFIX>_CLIENT_ID` and `<PREFIX>_CLIENT_SECRET` (or `<PREFIX>_CLIENT_SECRET_FILE`): both or
@@ -138,6 +143,7 @@ fn list(value: &str) -> Vec<String> {
 impl Config {
     pub fn local(public_url: &str) -> Config {
         let public_url = Url::parse(public_url).expect("public URL");
+        let docs_url = format!("{}/docs", public_url.as_str().trim_end_matches('/'));
         Config {
             database: "sqlite:hitop-sync.db".into(),
             rp_id: public_url.host_str().unwrap_or("localhost").to_string(),
@@ -173,6 +179,7 @@ impl Config {
             git: None,
             monitor_bin: None,
             deny_ips: Vec::new(),
+            docs_url,
             monitor_allow_private: false,
         }
     }
@@ -257,6 +264,9 @@ impl Config {
         c.max_json_bytes = number("HITOP_SYNC_MAX_JSON_BYTES", c.max_json_bytes as i64)? as usize;
         if let Some(url) = var("HITOP_SYNC_PORTAL_URL") {
             c.portal_url = if url.ends_with('/') { url } else { format!("{url}/") };
+        }
+        if let Some(url) = var("HITOP_SYNC_DOCS_URL") {
+            c.docs_url = url.trim_end_matches('/').to_string();
         }
         Ok(c)
     }

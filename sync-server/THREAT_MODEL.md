@@ -842,3 +842,32 @@ process's own TLS (the front proxy terminates TLS); post-quantum security (X2551
 8. C6: SCIM (see "SCIM provisioning"): the review should check that a SCIM token can't reach
    another org, that SCIM never adds a workspace member itself (invites only, added by an
    owner's client after its fingerprint check), and what removal leaves on devices.
+
+## Published docs pages (HITOP Cloud C8)
+
+A library collection's documentation can be published as a public page (published.rs; owner's
+choices of 2026-12-01). The library is already readable by the server; publishing makes a copy
+readable by **anyone with the link**. What the design does about that:
+
+- **Opt-in, a snapshot.** Only the collection's owner publishes, per collection, after a preview
+  that is byte for byte the page that goes public. The page is stored as published: a later save
+  doesn't change it until the owner updates it, so nothing goes public without a click.
+- **Credentials hidden.** The page is hitop-core `docs` in public mode: literal values of headers,
+  variables, query parameters, form fields and JSON keys named like credentials (auth, token,
+  secret, password, key, cookie, session, …) become `••••`, as auth fields always were; a
+  `${variable}` stays a name. A credential under an innocent name is not caught: the preview is the
+  last check, and the dialog says the page is public.
+- **No script, no framing, no sniffing.** Every string is escaped (a test puts `<script>` in every
+  field); the page's Content-Security-Policy (`default-src 'none'`, inline styles only,
+  `frame-ancestors 'none'`) is sent as a header too, with `nosniff`, `no-referrer` and
+  `X-Frame-Options: DENY`. The page is HTML the person wrote, so it is not served from the web
+  app's origin: hitop.rws8.tech/docs/<id> is forwarded by hitop-server, which passes only these
+  headers (never a cookie); the site sets no cookies and the web app keeps its session in its
+  own storage.
+- **Unguessable, rate-limited, unindexed by default.** 96-bit random ids; 600 reads a minute per
+  page; `noindex, nofollow` (meta and `X-Robots-Tag`) unless the owner allows indexing.
+- **Gone with what it came from.** Deleting the collection or the account deletes the page; a
+  page whose collection left the library some other way is deleted at its next read. An operator
+  takes a page down with `hitop-sync-server unpublish-docs <id>` (abuse reports).
+- **Limits.** Free 3 pages per org, paid plans 50 (limits.rs); a downgrade keeps existing pages.
+

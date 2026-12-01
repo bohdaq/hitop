@@ -322,6 +322,25 @@ async function syncServer() {
     await two.page.locator('#dialog').getByRole('button', { name: 'Run now' }).waitFor({ timeout: 10000 });
     const mon = await store(two, 'const c = s.collections.find((c) => c.name === "Mocked"); return s.library.client.api("GET", `/v1/library/collection/${c.id}/monitor`);');
     check('a monitor turns on with the account address for alerts', mon.everyMinutes === 60 && mon.emails[0] === 'ada@example.com', JSON.stringify(mon));
+    // Published docs (C8): the preview is the public page; a literal token is hidden; Unpublish ends it.
+    await store(two, 'const c = s.collections.find((c) => c.name === "Mocked"); s.collections = s.collections.map((x) => x.id === c.id ? { ...x, requests: x.requests.map((r) => ({ ...r, headers: [{ name: "Authorization", value: "Bearer tok_e2e_docs", enabled: true }, { name: "Accept", value: "application/json", enabled: true }] })) } : x); s.emit();');
+    await saved(two);
+    await two.page.locator('#dialog').getByRole('tab', { name: /Docs/ }).click();
+    await two.page.locator('#dialog').getByRole('button', { name: /Preview/ }).click();
+    await two.page.locator('#dialog iframe.publish-docs-preview').waitFor({ timeout: 10000 });
+    const previewHtml = await two.page.locator('#dialog iframe.publish-docs-preview').evaluate((f) => f.srcdoc);
+    check('the docs preview shows the requests with credential values hidden', previewHtml.includes('Get item') && previewHtml.includes('application/json') && !previewHtml.includes('tok_e2e_docs') && previewHtml.includes('noindex'), previewHtml.slice(0, 300));
+    check('...in a sandboxed frame', (await two.page.locator('#dialog iframe.publish-docs-preview').getAttribute('sandbox')) === '');
+    await two.page.locator('#dialog').getByRole('button', { name: /^Publish$|Publish/ }).last().click();
+    await two.page.locator('#dialog hitop-publish-docs lit-material-code-block').waitFor({ timeout: 10000 });
+    const docsUrl = (await two.page.locator('#dialog hitop-publish-docs lit-material-code-block').innerText()).trim().split('\n').find((l) => l.includes('/docs/')).trim();
+    let pageRes = await fetch(docsUrl);
+    const pageHtml = await pageRes.text();
+    check('the published page is the preview, public, with no script allowed', pageRes.status === 200 && pageHtml === previewHtml && /default-src 'none'/.test(pageRes.headers.get('content-security-policy') ?? '') && pageRes.headers.get('x-robots-tag') === 'noindex, nofollow', `${pageRes.status} ${docsUrl}`);
+    await two.page.locator('#dialog').getByRole('button', { name: 'Unpublish' }).click();
+    await two.page.locator('#dialog hitop-publish-docs lit-material-code-block').waitFor({ state: 'detached', timeout: 10000 });
+    pageRes = await fetch(docsUrl);
+    check('Unpublish takes the page down', pageRes.status === 404, String(pageRes.status));
     await two.page.locator('#dialog .dialog-actions').getByRole('button', { name: 'Close' }).click();
 
     // A request's version history: change its URL, then Restore the first version.
@@ -330,7 +349,8 @@ async function syncServer() {
     await two.page.locator('aside .tree-row', { hasText: 'Get item' }).click({ button: 'right' });
     await two.page.locator('#request-menu').getByText('Version history…').click();
     await two.page.locator('#dialog').getByRole('button', { name: 'Restore' }).first().waitFor({ timeout: 10000 });
-    check('the history lists both versions of the request', (await two.page.locator('#dialog [aria-label="Versions"] li').count()) === 2, await two.page.locator('#dialog').innerText());
+    // Three versions: as saved, with the headers the docs check added, and with ?v=2.
+    check('the history lists every version of the request', (await two.page.locator('#dialog [aria-label="Versions"] li').count()) === 3, await two.page.locator('#dialog').innerText());
     await two.page.locator('#dialog').getByRole('button', { name: 'Restore' }).first().click();
     await settle(two.page);
     check('Restore puts the earlier version back', (await store(two, 'return s.collections.find((c) => c.name === "Mocked").requests[0].url;')) === '${base}/items/${id}');

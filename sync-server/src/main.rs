@@ -88,6 +88,13 @@ fn main() {
         println!("{org}: {plan}, {seats} seat(s)");
         std::process::exit(0);
     }
+    // `hitop-sync-server unpublish-docs <id>`: takes a published docs page down (published.rs).
+    if command == Some("unpublish-docs") {
+        let [id] = &args[1..] else { fail("usage: hitop-sync-server unpublish-docs <id>".into()) };
+        let done = hitop_sync_server::published::unpublish(&state, id).unwrap_or_else(|e| fail(e));
+        println!("{}", if done { format!("{id}: unpublished") } else { format!("{id}: no such page") });
+        std::process::exit(if done { 0 } else { 1 });
+    }
     // `hitop-sync-server billing-events [--unmatched] [--json]`: the latest webhook deliveries.
     if command == Some("billing-events") {
         let events = billing::list_events(&state, args.iter().any(|a| a == "--unmatched")).unwrap_or_else(|e| fail(e.to_string()));

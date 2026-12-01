@@ -11,6 +11,17 @@ Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Relea
   wraps). HITOP's builds didn't use that backend (5.0.0 enables it only with `--cfg curve25519_dalek_backend="avx512"` or AVX-512
   target features, which no HITOP build sets), so released binaries weren't affected. `cargo install hitop` already resolves 5.1.0.
 
+### HITOP Cloud
+
+- **Published docs pages**: a library collection's documentation as a public page at `hitop.rws8.tech/docs/<id>`, from the Share
+  dialog's Docs tab. The preview is exactly the page that goes public; publishing takes a snapshot (later edits go public only with
+  Update); values named like credentials (headers, variables, query parameters, form fields, JSON keys) are hidden as auth is; no
+  script can run in it; search engines don't index it unless allowed. Unpublish at any time; deleting the collection or the account
+  unpublishes. Free 3 pages, paid plans 50. Sync server: migration 20 `published_docs`, `GET/PUT/DELETE
+  /v1/library/collection/:id/docs`, `POST …/docs/preview`, `GET /docs/<id>`, `hitop-sync-server unpublish-docs <id>`,
+  `HITOP_SYNC_DOCS_URL`; hitop-server forwards `/docs/<id>` (`HITOP_DOCS_UPSTREAM`). hitop-core `docs::to_html_with` (public mode);
+  `hitop docs` and the web app's Docs page download are unchanged.
+
 ## 1.3.0 (2026-11-28)
 
 ### CLI

@@ -422,6 +422,36 @@ pub fn check_storage(state: &State, tx: &mut Tx, org: &str, growth: i64) -> Resu
     })
 }
 
+/// Published docs pages (published.rs) per org: Free 3, paid plans 50, Enterprise no limit.
+/// Outside [`Metric`]: a limit of the personal library, not of shared workspaces.
+pub fn published_docs_max(plan: &str) -> Option<i64> {
+    match plan {
+        "enterprise" => None,
+        "pro" | "team" | "business" => Some(50),
+        _ => Some(3),
+    }
+}
+
+/// One more published docs page of a collection filed under `org`.
+pub fn check_published_docs(state: &State, tx: &mut Tx, org: &str) -> Result<(), ApiError> {
+    if !state.config.plan_limits || org.is_empty() {
+        return Ok(());
+    }
+    crate::billing::expire(state, tx, Some(org))?;
+    let e = entitlement(tx, org)?;
+    let Some(max) = published_docs_max(e.plan_in_force()) else { return Ok(()) };
+    let used = tx
+        .query_one(
+            "SELECT COUNT(*) FROM published_docs p JOIN library_items l ON l.user_id = p.user_id AND l.kind = 'collection' AND l.item_id = p.collection_id WHERE l.org_id = $1 AND l.deleted = 0",
+            &[org.into()],
+        )?
+        .map_or(0, |r| r.int(0));
+    if used + 1 > max {
+        return Err(refused_named(state, tx, &e, "publishedDocs", "published docs pages", used, max));
+    }
+    Ok(())
+}
+
 /// One more runner credential in `org`.
 pub fn check_runner(state: &State, tx: &mut Tx, org: &str) -> Result<(), ApiError> {
     check(state, tx, org, Metric::Runners, |tx, _| {

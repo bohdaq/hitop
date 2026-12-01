@@ -93,13 +93,14 @@ export const AccountPart = (Base) =>
     const web = platform().name === "web";
     // A mock needs the collection in the HITOP Cloud library (signed in, not a folder or shared one).
     const mockable = storageOf(s, c).kind === "cloud" || storageOf(s, c).kind === "github";
-    const tabs = [["people", "People", "users-three"], ...(web && s.git?.enabled ? [["github", "GitHub", "github-logo"]] : []), ...(mockable ? [["mock", "Mock", "play"], ["monitor", "Monitor", "clock-counter-clockwise"]] : []), ["file", "File", "file-zip"]];
+    const tabs = [["people", "People", "users-three"], ...(web && s.git?.enabled ? [["github", "GitHub", "github-logo"]] : []), ...(mockable ? [["docs", "Docs", "book-open-text"], ["mock", "Mock", "play"], ["monitor", "Monitor", "clock-counter-clockwise"]] : []), ["file", "File", "file-zip"]];
     const current = tabs.some(([k]) => k === tab) ? tab : "people";
     const pick = (k) => (this.dialog = { ...this.dialog, tab: k });
     const folder = s.folderOf(c.id);
     let panel;
     if (current === "people") panel = html`<hitop-sync .store=${s} .version=${s.version} .app=${this} .collection=${c}></hitop-sync>`;
     else if (current === "github") panel = html`<hitop-git-panel .store=${s} .version=${s.version} .collection=${c}></hitop-git-panel>`;
+    else if (current === "docs") panel = html`<hitop-publish-docs .store=${s} .collection=${c}></hitop-publish-docs>`;
     else if (current === "mock") panel = html`<hitop-mock .store=${s} .collection=${c}></hitop-mock>`;
     else if (current === "monitor") panel = html`<hitop-monitor .store=${s} .collection=${c}></hitop-monitor>`;
     else {

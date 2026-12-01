@@ -379,6 +379,10 @@ impl SyncApp {
             ("PUT", "/v1/library/collection/:id/monitor", crate::monitors::put),
             ("DELETE", "/v1/library/collection/:id/monitor", crate::monitors::delete),
             ("POST", "/v1/library/collection/:id/monitor/run", crate::monitors::run_now),
+            ("GET", "/v1/library/collection/:id/docs", crate::published::get),
+            ("PUT", "/v1/library/collection/:id/docs", crate::published::put),
+            ("DELETE", "/v1/library/collection/:id/docs", crate::published::delete),
+            ("POST", "/v1/library/collection/:id/docs/preview", crate::published::preview),
             ("GET", "/v1/library/collection/:id/mock", crate::mocks::get),
             ("PUT", "/v1/library/collection/:id/mock", crate::mocks::put),
             ("DELETE", "/v1/library/collection/:id/mock", crate::mocks::delete),
@@ -471,6 +475,10 @@ impl Application for SyncApp {
         // Mock servers (mocks.rs): any method, their own CORS, rate limit and content types.
         if path.starts_with("/mock/") {
             return Ok(crate::mocks::serve(&self.state, request, path));
+        }
+        // Published docs pages (published.rs): public HTML with its own headers.
+        if path.starts_with("/docs/") {
+            return Ok(crate::published::serve(&self.state, request, path));
         }
         let mut response = if request.method == "OPTIONS" {
             json_response(204, &Json::Null)

@@ -29,14 +29,14 @@ const TIERS = [
     name: "Free",
     price: "$0",
     note: "Try sync with a friend",
-    points: ["3 people, 3 shared workspaces", "100 MB of encrypted storage", "3 devices per person", "5 runner credentials for your CI"],
+    points: ["3 people, 3 shared workspaces", "100 MB of encrypted storage", "3 devices per person", "5 runner credentials for your CI", "3 published docs pages"],
     action: [PORTAL, "Sign up free"],
   },
   {
     name: "Pro",
     price: "$6",
     note: "A month, billed yearly ($8 monthly), plus applicable tax. One person",
-    points: ["You plus 2 guests, 25 workspaces", "2 GB, 10 devices", "10 runner credentials", "Run history and webhook alerts from your runners"],
+    points: ["You plus 2 guests, 25 workspaces", "2 GB, 10 devices", "10 runner credentials", "Run history and webhook alerts from your runners", "50 published docs pages"],
     action: [PORTAL, "Get Pro"],
   },
   {

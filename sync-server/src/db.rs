@@ -305,8 +305,10 @@ impl Tx<'_> {
 /// grants SCIM made (so it only ever takes back what it gave). 11: device keys an org admin took
 /// out of an org workspace (admin.rs `remove_device`): no wrap of that workspace is ever stored or
 /// asked for them again (the key itself and the person's other workspaces stay).
-/// The last one (account deletion, account.rs): `apple_tokens`, the Sign in with Apple refresh
-/// token of each Apple identity, kept only so deleting the account can revoke it at Apple.
+/// Account deletion (account.rs): `apple_tokens`, the Sign in with Apple refresh token of each
+/// Apple identity, kept only so deleting the account can revoke it at Apple.
+/// The last one (C8, published.rs): `published_docs`, the public docs pages of library
+/// collections, each a snapshot of the page as published.
 const MIGRATIONS: &[&str] = &[r"
 CREATE TABLE users (
   id TEXT PRIMARY KEY,
@@ -854,6 +856,17 @@ CREATE TABLE apple_tokens (
   PRIMARY KEY (issuer, subject)
 );
 CREATE INDEX apple_tokens_user ON apple_tokens(user_id);
+", r"
+CREATE TABLE published_docs (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  collection_id TEXT NOT NULL,
+  html TEXT NOT NULL,
+  indexable BIGINT NOT NULL DEFAULT 0,
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL,
+  UNIQUE (user_id, collection_id)
+);
 "];
 
 /// Steps in Rust that run in the same transaction as a migration's SQL (index = migration

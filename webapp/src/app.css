@@ -672,6 +672,9 @@ lit-material-dialog.wide::part(container) { width: min(1100px, calc(100vw - 32px
 .plugin-view-table th, .plugin-view-table td { text-align: left; vertical-align: top; padding: var(--space-75) var(--space-200); border-bottom: 1px solid var(--md-sys-color-outline-variant); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 32rem; }
 .plugin-view-table th { position: sticky; top: 0; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
 #import-reader { width: 100%; }
+.publish-docs .check { display: inline-flex; align-items: center; gap: var(--space-100); }
+.publish-docs-actions { display: flex; flex-wrap: wrap; gap: var(--space-100); }
+.publish-docs-preview { width: 100%; height: 420px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-small, 6px); background: #fff; }
 .dialog-note.warn { color: var(--md-sys-color-error); }
 .snippet-placeholders code, .dialog-note code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .compare-summary { margin: 0; font-weight: 600; }
