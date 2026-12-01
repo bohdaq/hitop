@@ -315,7 +315,7 @@ hitop/
 ### GitHub Action and images
 - `ghcr.io/bohdaq/hitop:<version>` is distroless static, nonroot, entrypoint `hitop`, workdir `/work`;
   `<version>-debug` (`cli/docker/Dockerfile.debug`, busybox shell, root) is for GitLab CI (`entrypoint: [""]`).
-  Both pushed by `release-cli.yml`; `latest`/`debug` only on non-rc tags. Newest release: `1.2.0`
+  Both pushed by `release-cli.yml`; `latest`/`debug` only on non-rc tags. Newest release: `1.3.0`
 - `bohdaq/hitop-action` (separate repo, MIT, tags `v1` → `v1.0.1`, `v1.0.0`): composite action, `run.sh` (docker run
   `--network host --user $(id -u)`; a tag not on ghcr.io but already on the runner is used as is, since v1.0.1), `summary.js` (job summary from report.json v1, sets the outcome from the
   exit code), self-test with a local Python mock server. Move `v1` to each compatible release

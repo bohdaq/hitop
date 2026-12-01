@@ -45,6 +45,10 @@ for _ in $(seq 100); do
 done
 curl -fs "$url/healthz" >/dev/null || fail "the sync server didn't start"
 echo "client: $("$hitop" --version)"
+# 1.3 changed sign-in (CHANGELOG 1.3.0): `login --email` alone asks for a password, the mailed
+# code is asked for with `--code`. Before 1.3, `login --email` mailed the code.
+client_version="$("$hitop" --version | awk '{print $2}')"
+if [ "$(printf '%s\n' 1.3.0 "$client_version" | sort -V | head -n 1)" = 1.3.0 ]; then ask_code=(--code); else ask_code=(); fi
 
 # One person on one computer: hitop with its own config directory and key file.
 h() {
@@ -76,7 +80,7 @@ mailed() {
   fail "no mail to $1"
 }
 login() {
-  expect 0 h "$1" sync login --email "$2"
+  expect 0 h "$1" sync login --email "$2" "${ask_code[@]}"
   local code
   code="$(mailed "$2" "/signin#")"
   expect 0 h "$1" sync login --email "$2" --code "$code"
