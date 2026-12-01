@@ -2,6 +2,15 @@
 
 Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Releases page.
 
+## Unreleased
+
+### Security
+
+- `curve25519-dalek` 5.0.0 → 5.1.0 (RUSTSEC-2026-0620: wrong results from scalar multiplication in its AVX-512 backend), in the
+  locks of the CLI, hitop-wasm, hitop-ffi (Android), SyncFFI (iOS) and the sync server; it is under `hitop-sync-crypto` (HPKE key
+  wraps). HITOP's builds didn't use that backend (5.0.0 enables it only with `--cfg curve25519_dalek_backend="avx512"` or AVX-512
+  target features, which no HITOP build sets), so released binaries weren't affected. `cargo install hitop` already resolves 5.1.0.
+
 ## 1.3.0 (2026-11-28)
 
 ### CLI
