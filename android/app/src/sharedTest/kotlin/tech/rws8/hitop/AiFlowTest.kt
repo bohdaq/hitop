@@ -1,6 +1,7 @@
 package tech.rws8.hitop
 
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -66,6 +67,8 @@ class AiFlowTest {
             compose.onNodeWithTag("from-text-button").performClick()
             compose.onNodeWithTag("from-text").performTextReplacement("curl -X POST 'https://api.example.test/items' -H 'Content-Type: application/json' --data-raw '{\"name\":\"tee\"}' -k")
             compose.screenshot("26-from-curl")
+            // The button turns on once the pasted text reaches the dialog's state.
+            compose.waitFor(hasTestTag("from-text-make") and isEnabled())
             compose.onNodeWithTag("from-text-make").performClick()
             compose.waitForTag("send")
             compose.waitFor(hasText("https://api.example.test/items", substring = true))

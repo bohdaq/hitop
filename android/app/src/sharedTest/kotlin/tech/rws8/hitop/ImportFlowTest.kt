@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -51,7 +52,8 @@ class ImportFlowTest {
 
     @Test
     fun aSharedCurlCommandOpensAsARequestWhenAsked() = share("curl -X POST https://shared.shop.example/c -d 'a=1'") { s ->
-        compose.waitForTag("from-text-make")
+        // The button turns on once the pasted text reaches the dialog's state.
+        compose.waitFor(hasTestTag("from-text-make") and isEnabled())
         compose.onNodeWithTag("from-text-make").performClick()
         compose.waitForTag("send")
         s.vm { vm -> assertEquals("POST", vm.draft((vm.top as tech.rws8.hitop.ui.Screen.Request).requestId)!!.method) }
