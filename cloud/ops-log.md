@@ -478,3 +478,9 @@ and on hitop.rws8.tech/cloud/healthz. -->
   published (no data written).
 - Rollback: `/usr/local/bin/hitop-sync-server.bak-20261202-*` (table `published_docs` stays, unused by the old binary); hitop-server and
   site per deploy/README.md.
+
+## 2026-12-03 Web app and site: local crash reports (C9)
+
+- `deploy/deploy.sh` from dca1251 (PR 65): web app (crash reports kept in the browser, offered at start, never sent), site (privacy
+  page: "Crash reports stay there too"). Its checks passed (301, 410s, proxy, services active); the privacy paragraph checked live.
+  No server or database change.

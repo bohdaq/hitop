@@ -187,6 +187,7 @@ hitop/
 │                               # compat/released-cli.sh (a released hitop against this tree's server, CI job compat), policies/ (SOC 2), evidence/access-reviews/, ops-log.md,
 │                               # RUNBOOK.md, ops/ (systemd drop-ins, disk-alert.sh, install.sh <part>, test/: ops-e2e.sh, cutover-sim.sh, postgres-setup-docker.sh = CI job ops), status/ (static page + check.sh, off-VM)
 ├── launch/                     # launch text drafts for the owner (Show HN, Reddit, TWiR, Product Hunt); never posted by agents
+├── docs/OWNER_CHECKLIST.md      # everything only the owner can do (tags, stores, Play Console, device checks), after C0–C9 (docs/PLAN.md)
 ├── docs/CNAME                  # keeps GitHub Pages 301ing bohdaq.github.io/hitop/* → hitop.rws8.tech (stays at docs/)
 ├── docs/archive/               # finished plans, read-only history: HITOP_NEXT_UI.md (HITOP Next tranches A*–DD*, ST1, SU1...), TODO.md (Cloud gaps), reviews/ (UX reviews)
 └── CLAUDE.md                   # This file
