@@ -22,6 +22,13 @@ Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Relea
   `HITOP_SYNC_DOCS_URL`; hitop-server forwards `/docs/<id>` (`HITOP_DOCS_UPSTREAM`). hitop-core `docs::to_html_with` (public mode);
   `hitop docs` and the web app's Docs page download are unchanged.
 
+### Web app, extensions and desktop
+
+- **Local crash reports**: an error nothing handled (and on the desktop a Rust panic) leaves one report on the device: the build
+  (app, version, commit) and where in HITOP's code it happened (function names, file paths, lines), never the error's message, a
+  rejected value, the page address or a path outside the app's own files. The next start offers it on a toast (Show: copy, save
+  or dismiss); a start that fails shows it in a plain page. Nothing is sent. A cancelled send or run and a time limit aren't crashes.
+
 ## 1.3.0 (2026-11-28)
 
 ### CLI

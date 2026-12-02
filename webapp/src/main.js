@@ -1,3 +1,5 @@
+// Local crash reports from the first line of start-up (crash-boot.js imports nothing else).
+import { markStarted } from "./crash-boot.js";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@lit-material/tokens/css/index.css";
@@ -46,7 +48,10 @@ const library = new Library(new SyncClient(null));
 await library.start();
 const adapterStart = p.onStart;
 p.onStart = (app) => {
+  markStarted();
   adapterStart?.(app);
+  // A crash report the last run left (crash-dialog.js): offered, never sent.
+  import("./views/crash-dialog.js").then(({ offerCrashReport }) => offerCrashReport(app));
   app.store.library = library;
   library.attach(app.store);
   // The top bar's account menu says where collections are saved.

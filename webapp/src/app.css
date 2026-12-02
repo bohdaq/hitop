@@ -1530,3 +1530,8 @@ lit-material-dialog::part(content) { padding-bottom: 0; }
   .env-chip-phone { max-width: 46vw; }
 }
 .tab-strip lit-material-tab[data-preview] { font-style: italic; }
+/* Local crash reports (crash-dialog.js; crash-boot.js when the app couldn't start). */
+.crash-report-text { margin: 0; max-height: 50vh; overflow: auto; white-space: pre; font-family: var(--font-mono); font-size: var(--text-sm); background: var(--md-sys-color-surface-container); padding: var(--space-200); border-radius: var(--md-sys-shape-corner-small, 6px); }
+.crash-start { max-width: 720px; margin: 48px auto; padding: 0 16px; color: var(--md-sys-color-on-surface, #eee); font-family: system-ui, sans-serif; }
+.crash-start pre { overflow: auto; padding: 12px; background: #16161a; border-radius: 6px; font-size: 13px; }
+.crash-start button { margin-inline-end: 8px; padding: 8px 14px; }

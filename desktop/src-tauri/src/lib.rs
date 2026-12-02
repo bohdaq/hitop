@@ -1,5 +1,6 @@
 mod bookmarks;
 mod commands;
+mod crash;
 mod git;
 pub mod plugins;
 mod updates;
@@ -69,12 +70,16 @@ pub fn run() {
             plugins::plugin_install,
             plugins::plugin_remove,
             plugins::plugin_call,
+            crash::crash_report_pending,
+            crash::crash_report_dismiss,
         ])
         .manage(commands::Sockets::default())
         .manage(commands::GrpcCalls::default())
         .manage(commands::HttpCalls::default())
         .manage(commands::Stops::default())
         .setup(|app| {
+            // Local crash reports (crash.rs): a panic leaves a report in the app's data folder, nothing is sent.
+            crash::install(tauri::Manager::path(app).app_data_dir().ok(), app.package_info().version.to_string(), if cfg!(feature = "github") { "github" } else { "store" });
             commands::use_network_settings();
             plugins::install_host();
             // The usage ping, when the user turned it on (off by default).

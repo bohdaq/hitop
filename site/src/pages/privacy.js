@@ -28,6 +28,7 @@ export function render() {
         <li>Web app and browser extensions: your browser's local storage</li>
       </ul>
       <p>None of it leaves your device unless you export it yourself, or sign in to HITOP Cloud and sync it (below).</p>
+      <p>Crash reports stay there too. When the web app, a browser extension, the desktop app or the Android app hits an error nothing handled, it keeps one report on your device: which build it was and where in HITOP's code the error happened, without its message, addresses, requests, collections or values. The next start offers it to look at, copy, save or dismiss. It is sent nowhere unless you send it yourself.</p>
 
       <h2>Requests you send</h2>
       <p>The Mac app, the iOS and Android apps, the CLI and the browser extensions send each request straight from your device to the address you entered. HITOP's servers are not involved.</p>
@@ -40,7 +41,7 @@ export function render() {
       </ul>
 
       <h2>No tracking</h2>
-      <p>HITOP contains no analytics SDKs, crash reporting, advertising identifiers, session recording or fingerprinting, and no third party SDKs apart from Google's in the Android app (below). The website sets no cookies. If you choose a light or dark theme, your browser keeps that choice in local storage under <code>hitop-theme</code>.</p>
+      <p>HITOP contains no analytics SDKs, crash reporting services (crash reports stay on your device, above), advertising identifiers, session recording or fingerprinting, and no third party SDKs apart from Google's in the Android app (below). The website sets no cookies. If you choose a light or dark theme, your browser keeps that choice in local storage under <code>hitop-theme</code>.</p>
 
       <h2>Usage ping, only if you turn it on</h2>
       <p>The CLI (from version 0.3.0) and the free desktop builds from GitHub can send one anonymous ping a week, only if you turn it on. It is off by default; the desktop app asks once, with No as the default answer, and the CLI only sends it after <code>hitop telemetry on</code>. The Mac App Store, iOS and Android apps, the web app and the browser extensions don't contain this code at all.</p>

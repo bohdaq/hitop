@@ -1,4 +1,5 @@
 // A part of the app shell (HitopApp, ../hitop-app.js).
+import { crashDialog } from "../crash-dialog.js";
 import { FIT_DIALOGS, WIDE_DIALOGS, codeDialog, compareDialog, pluginViewDialog, refreshCode, refreshPluginView } from "../tools-dialogs.js";
 import { IS_TAURI, platform } from "../../platform/index.js";
 import { NEW_COLLECTION, inviteEmails, readableError } from "./shared.js";
@@ -607,6 +608,9 @@ export const DialogsPart = (Base) =>
         break;
       case "plugin-view":
         ({ headline, body, footer } = pluginViewDialog(this, d));
+        break;
+      case "crash-report":
+        ({ headline, body, footer } = crashDialog(this, d));
         break;
       case "request-history":
         ({ headline, body, footer } = historyDialog(this, d));

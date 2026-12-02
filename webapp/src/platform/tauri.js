@@ -530,6 +530,11 @@ export function createPlatform() {
     git: gitApi(invoke),
     // ${secret:vault|aws|azure|op:...} references, resolved by hitop-core in Rust.
     // Rust's error is a string: one line per reference that failed.
+    // Local crash reports (crash-report.js): a Rust panic's report from the app's data folder.
+    nativeCrashReport: {
+      pending: () => invoke("crash_report_pending").catch(() => null),
+      dismiss: () => invoke("crash_report_dismiss").catch(() => {}),
+    },
     resolveSecretRefs: (refs) =>
       invoke("secret_refs_resolve", { refs }).catch((e) => {
         throw new Error(String(e));

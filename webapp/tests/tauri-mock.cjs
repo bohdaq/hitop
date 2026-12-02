@@ -216,6 +216,8 @@ class TauriMock {
     // `storeBuild = true` = a Mac App Store / Microsoft Store build (no purchase call to action).
     // HITOP_STORE_BUILD=1 runs any suite as a store build.
     this.storeBuild = process.env.HITOP_STORE_BUILD === '1';
+    // crash.rs: the report a Rust panic left in the app's data folder (null = none).
+    this.crashReport = null;
     // Secret manager settings (commands.rs secret_manager_settings*): the
     // variables the app's environment sets (names), as Rust reports them.
     this.smShell = [];
@@ -466,6 +468,11 @@ class TauriMock {
         this.keychain.delete(`git/${host}/username`);
         return this.keychain.delete(`git/${host}/token`);
       }
+      case 'crash_report_pending':
+        return this.crashReport;
+      case 'crash_report_dismiss':
+        this.crashReport = null;
+        return null;
       case 'build_info':
         return { store: this.storeBuild, channel: `hitop-build-channel:${this.storeBuild ? 'store' : 'github'}` };
       case 'updater_status':
