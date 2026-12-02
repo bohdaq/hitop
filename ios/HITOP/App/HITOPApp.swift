@@ -15,6 +15,9 @@ struct HITOPApp: App {
     private let background: Background
     @State private var ai: Intelligence
     private let system: SystemBridge
+    /// Local crash reports (CrashReports.swift): MetricKit's diagnostics, redacted, offered at start.
+    private let crashReports: CrashReportStore
+    private let crashDiagnostics: CrashDiagnostics?
     /// UI tests of shared collections: the scenario prepared before the first sync.
     private let scenario: String?
 
@@ -105,6 +108,13 @@ struct HITOPApp: App {
         // UI tests never sync or run by themselves.
         if !uiTest { background.register() }
         IntentBridge.services = IntentBridge.Services(model: model, runs: runs, system: system, nav: nav)
+        // UI tests: a seeded report (`-UITestCrashReport`), never MetricKit.
+        crashReports = CrashReportStore(root: uiTest ? nil : root)
+        if uiTest, args.contains("-UITestCrashReport") {
+            crashReports.keep("HITOP for iOS 2.0.0 (42)\niPhone OS 26.1 · iPhone17,1 · arm64e · received 2026-12-03\nCrash: exception type 1, code 0, signal 11\n  0: HITOP + 81234\n  1: SwiftUI + 4211")
+        }
+        crashDiagnostics = uiTest ? nil : CrashDiagnostics(store: crashReports)
+        crashDiagnostics?.start()
         Self.styleNavigationBars()
     }
 
@@ -133,6 +143,7 @@ struct HITOPApp: App {
                     RootView()
                 }
             }
+                .modifier(CrashReportOffer(store: crashReports))
                 .environment(model)
                 .environment(shared)
                 .environment(nav)

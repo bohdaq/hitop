@@ -568,6 +568,11 @@ hitop/
   text/event-stream live with `URLSession.bytes`, Stop), `GraphQL.swift` (introspection via `AppModel.introspect`, schema, cursor suggestions), `Grpc.swift`
   (`FFIGrpcClient`, `GrpcSession`); UI fakes `EchoWebSocketTransport`/`FakeGrpcClient` + StubURLProtocol streams/GraphQL under `-UITestSeed` (collection
   "realtime"); end-to-end `ProtocolEndToEndTests` with `HITOP_TEST_SERVERS_BIN` = `cargo build -p hitop --example test_servers` (ws echo, Greeter, SSE)
+- iOS local crash reports (C9): Core `CrashReports.swift` (`CrashReportText.from(diagnosticJSON:)` = MXCrashDiagnostic JSON → versions,
+  exception type/code/signal, crashed thread's frames as binary + offset; never terminationReason, the ObjC exception reason, VM info;
+  `CrashReportStore` = `crash-report.txt` in the library folder), `App/Platform/CrashDiagnostics.swift` (the only MetricKit code, incl.
+  `pastDiagnosticPayloads`), `UI/CrashReportSheet.swift` (`CrashReportOffer` once per launch: Share, Copy, Dismiss, Later).
+  MetricKit delivers nothing in the Simulator: `-UITestCrashReport` seeds a report (`CrashReportFlowTests`, `AccessibilityTests`)
 - HITOP iOS I5 (Apple Intelligence + iPad + accessibility, ios/HITOP_IOS.md "I5"): Core `Intelligence.swift` (`ModelInput` = what the model may see:
   secret values via HitopKit `Masker`, credential headers/query/JSON keys by name, auth by kind only, bodies cut to ~2.4k chars + `shape`; `Prompts`;
   `SuggestedCheck` → `TestScript` (checks validated against the response, rendered as `pm.test`); `RequestDraft` → request; `LanguageAssistant`

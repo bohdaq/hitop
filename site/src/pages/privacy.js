@@ -28,7 +28,7 @@ export function render() {
         <li>Web app and browser extensions: your browser's local storage</li>
       </ul>
       <p>None of it leaves your device unless you export it yourself, or sign in to HITOP Cloud and sync it (below).</p>
-      <p>Crash reports stay there too. When the web app, a browser extension, the desktop app or the Android app hits an error nothing handled, it keeps one report on your device: which build it was and where in HITOP's code the error happened, without its message, addresses, requests, collections or values. The next start offers it to look at, copy, save or dismiss. It is sent nowhere unless you send it yourself.</p>
+      <p>Crash reports stay there too. When the web app, a browser extension, the desktop app or the Android app hits an error nothing handled, or the iOS app learns from iOS that it crashed, it keeps one report on your device: which build it was and where in HITOP's code the error happened, without its message, addresses, requests, collections or values. The next start offers it to look at, copy, save or dismiss. It is sent nowhere unless you send it yourself.</p>
 
       <h2>Requests you send</h2>
       <p>The Mac app, the iOS and Android apps, the CLI and the browser extensions send each request straight from your device to the address you entered. HITOP's servers are not involved.</p>

@@ -34,6 +34,12 @@ Everything since desktop 1.3.0 and extensions 5.1.0 (2026-11-17) is in this sect
   rejected value, the page address or a path outside the app's own files. The next start offers it on a toast (Show: copy, save
   or dismiss); a start that fails shows it in a plain page. Nothing is sent. A cancelled send or run and a time limit aren't crashes.
 
+### iOS
+
+- **Local crash reports**: iOS hands the app its earlier crashes (MetricKit); the app keeps one report with the versions, the
+  exception's type, code and signal and the crashed thread's frames as binary + offset, never the termination reason, the exception's
+  message or memory details. The next start offers it in a sheet (Share, Copy, Dismiss, Later). Nothing is sent.
+
 ## 1.3.0 (2026-11-28)
 
 ### CLI

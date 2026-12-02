@@ -94,6 +94,17 @@ final class AccessibilityTests: XCTestCase {
     }
 
     @MainActor
+    func testAuditCrashReport() {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        let app = XCUIApplication.seeded()
+        app.launchArguments += ["-UITestCrashReport"]
+        app.launch()
+        wait(app.el("crash-report-text"))
+        audit(app, "crash report")
+        report()
+    }
+
+    @MainActor
     func testAuditMainScreens() {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
         let app = XCUIApplication.seeded()
