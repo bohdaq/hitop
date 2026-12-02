@@ -4,6 +4,11 @@ Releases before 1.2 are listed in ROADMAP.md (section 5) and on the GitHub Relea
 
 ## Unreleased
 
+Versions prepared for the owner to tag: **desktop 1.4.0** (`desktop-v1.4.0`, also the Mac App Store and Microsoft Store builds),
+**browser extensions 5.2.0** (`ext-v5.2.0`), **iOS 2.1.0** (App Store), **Android 1.0.0** (`android-v1.0.0`, first release). The CLI
+stays at 1.3.0: hitop-core's only change since then is the additive `docs::to_html_with`, published with the next CLI release.
+Everything since desktop 1.3.0 and extensions 5.1.0 (2026-11-17) is in this section and in 1.3.0's Web and desktop, iOS and Android parts.
+
 ### Security
 
 - `curve25519-dalek` 5.0.0 → 5.1.0 (RUSTSEC-2026-0620: wrong results from scalar multiplication in its AVX-512 backend), in the
