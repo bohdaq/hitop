@@ -94,8 +94,7 @@ Status is kept in the table at the end; choices made on the way go under "Decisi
   `library_items` are empty, so nothing was deleted. Dumps taken before that may hold copies; they expire after 35 days. No notice to users
   (owner, 2026-11-25).
 - Portal e2e (CI job "Site and web app (checks and portal)"): axe once reported color contrast on the SCIM settings page's submit button
-  (PR 53, 2026-11-28); passed on a re-run and on main before and after. Likely measured mid-transition. To fix by waiting for the button's
-  final state before the audit, not by retrying.
+  (PR 53, 2026-11-28), likely measured mid-transition. Fixed 2026-12-03: every audit waits for finite animations and transitions to end.
 - CI has no arm64 Android emulator (its emulators are x86_64), which is how the boa NaN-boxing panic (PR 51) got past it. Find a runner that
   can run one (GitHub's arm64 Linux runners and KVM; or the owner's Mac on demand).
 - The API 37.0 aosp_atd arm64 emulator doesn't finish booting on the owner's Mac (its threads hang); API 31 works there.

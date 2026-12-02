@@ -343,6 +343,13 @@ const TEXT_OF = `(root) => {
     await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor({ timeout: 10000 });
   };
   const axe = async (name) => {
+    // Colors are measured as drawn: a button still in its transition once failed contrast (PR 53). Wait for every
+    // finite animation and transition to end (spinners run forever and don't count).
+    await page.waitForFunction(
+      () => document.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity),
+      null,
+      { timeout: 5000 },
+    );
     await page.addScriptTag({ url: `${origin}/__axe.js` });
     const r = await page.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }));
     for (const v of r.violations) axeFindings.push({ page: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" ")) });
