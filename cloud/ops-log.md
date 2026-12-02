@@ -466,3 +466,15 @@ and on hitop.rws8.tech/cloud/healthz. -->
   and shared-library. Live check in a browser: a script before reads `method` and `url`, a script after finds no `fetch`, `localStorage`,
   `document` or `XMLHttpRequest`; no page errors.
 - Rollback (brings back scripts in the page): `sudo rsync -a --delete /var/www/hitop-app.bak-20261126-005141/ /var/www/hitop/app/`.
+
+## 2026-12-02 Published docs pages (C8, migration 20); curve25519-dalek 5.1.0
+
+- Pre-deploy dump /root/pre-deploy-20261202-023749 (sync.pgdump + manifest, schema 19, rc 0). Sync server built at c5fdfdf (`--release
+  --locked --features postgres`, curve25519-dalek 5.1.0), `install.sh`: healthz schema 20, 0 over a limit, no panic in the journal.
+  `/etc/hitop-sync/env` gained `HITOP_SYNC_DOCS_URL=https://hitop.rws8.tech/docs` (copy before: `env.bak-predocs-20261202`).
+- `deploy/deploy.sh` from c5fdfdf: hitop-server (forwards `/docs/<id>` to 127.0.0.1:7881), site and web app (Share dialog → Docs). Its checks
+  passed, including the 301 and 410s. Live: `https://hitop.rws8.tech/docs/<unknown id>` answers the sync server's 404 with its CSP,
+  nosniff and noindex headers; the preview signed out answers 401; the web app chunk with the Docs tab equals the build. No page was
+  published (no data written).
+- Rollback: `/usr/local/bin/hitop-sync-server.bak-20261202-*` (table `published_docs` stays, unused by the old binary); hitop-server and
+  site per deploy/README.md.
