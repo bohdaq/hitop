@@ -8,9 +8,13 @@ Versions prepared for the owner to tag: **desktop 1.4.0** (`desktop-v1.4.0`, als
 **browser extensions 5.2.0** (`ext-v5.2.0`), **iOS 2.1.0** (App Store), **Android 1.0.0** (`android-v1.0.0`, first release). The CLI
 stays at 1.3.0: hitop-core's only change since then is the additive `docs::to_html_with`, published with the next CLI release.
 Everything since desktop 1.3.0 and extensions 5.1.0 (2026-11-17) is in this section and in 1.3.0's Web and desktop, iOS and Android parts.
+`desktop-v1.4.0` and `ext-v5.2.0` were tagged 2026-12-04 on a7bc145; entries marked *after desktop 1.4.0* go out with the next desktop release.
 
 ### Security
 
+- *After desktop 1.4.0*: Tauri 2.12 → 2.13 (wry 0.58, tao 0.38, gtk 0.19), which moves the Linux desktop from glib 0.18 to 0.22
+  (GHSA-wrw7-89jp-8q8g: unsound `glib::VariantStrIter`, a crash from a null pointer; fixed in glib 0.20). HITOP doesn't call that
+  API itself; it was reachable only through Tauri's GTK code. Tauri CLI 2.13.0.
 - `curve25519-dalek` 5.0.0 → 5.1.0 (RUSTSEC-2026-0620: wrong results from scalar multiplication in its AVX-512 backend), in the
   locks of the CLI, hitop-wasm, hitop-ffi (Android), SyncFFI (iOS) and the sync server; it is under `hitop-sync-crypto` (HPKE key
   wraps). HITOP's builds didn't use that backend (5.0.0 enables it only with `--cfg curve25519_dalek_backend="avx512"` or AVX-512
